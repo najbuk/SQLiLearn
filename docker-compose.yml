@@ -1,0 +1,273 @@
+version: '3.8'
+
+services:
+  # Main SQLiLearn Application
+  sqlilearn-app:
+    build: .
+    container_name: sqlilearn-app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      # Mount code for development - changes reflect immediately without rebuild
+      - ./app.py:/app/app.py
+      - ./templates:/app/templates
+      - ./static:/app/static
+      - ./tutorial_content.py:/app/tutorial_content.py
+      - ./hint_content.py:/app/hint_content.py
+      - ./solution_content.py:/app/solution_content.py
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - SECRET_KEY=change-this-in-production-use-random-string
+    depends_on:
+      lab1-vulnerable:
+        condition: service_healthy
+      lab2-vulnerable:
+        condition: service_healthy
+      lab3-vulnerable:
+        condition: service_healthy
+      lab4-vulnerable:
+        condition: service_healthy
+      lab5-vulnerable:
+        condition: service_healthy
+      lab6-vulnerable:
+        condition: service_healthy
+      lab7-vulnerable:
+        condition: service_healthy
+      lab8-vulnerable:
+        condition: service_healthy
+      lab9-vulnerable:
+        condition: service_healthy
+      lab10-vulnerable:
+        condition: service_healthy
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+
+  # Lab 1: Login Bypass - Vulnerable App Container
+  lab1-vulnerable:
+    image: mysql:8.0
+    container_name: lab1-login-bypass
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: login_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab1-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3307:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 2: UNION-Based SQLi - Vulnerable App Container
+  lab2-vulnerable:
+    image: mysql:8.0
+    container_name: lab2-union-sqli
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: products_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab2-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3308:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 3: Error-Based SQLi - Vulnerable App Container
+  lab3-vulnerable:
+    image: mysql:8.0
+    container_name: lab3-error-based
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: store_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab3-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3309:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 4: Blind SQLi - Vulnerable App Container
+  lab4-vulnerable:
+    image: mysql:8.0
+    container_name: lab4-blind-sqli
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: users_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab4-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3310:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 5: Time-Based Blind SQLi - Vulnerable App Container
+  lab5-vulnerable:
+    image: mysql:8.0
+    container_name: lab5-time-based
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: accounts_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab5-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3311:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 6: Second-Order SQLi - Vulnerable App Container
+  lab6-vulnerable:
+    image: mysql:8.0
+    container_name: lab6-second-order
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: profiles_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab6-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3312:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 7: XML Injection - Vulnerable App Container
+  lab7-vulnerable:
+    image: mysql:8.0
+    container_name: lab7-xml-injection
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: xml_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab7-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3313:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 8: NoSQL Injection - Vulnerable App Container
+  lab8-vulnerable:
+    image: mysql:8.0
+    container_name: lab8-nosql
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: nosql_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab8-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3314:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 9: Advanced UNION - Vulnerable App Container
+  lab9-vulnerable:
+    image: mysql:8.0
+    container_name: lab9-advanced-union
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: advanced_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab9-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3315:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Lab 10: Command Injection - Vulnerable App Container
+  lab10-vulnerable:
+    image: mysql:8.0
+    container_name: lab10-command-injection
+    environment:
+      MYSQL_ROOT_PASSWORD: vulnerable123
+      MYSQL_DATABASE: system_db
+      MYSQL_USER: webapp
+      MYSQL_PASSWORD: webapp123
+    volumes:
+      - ./docker/lab10-init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3316:3306"
+    networks:
+      - sqlilearn-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "webapp", "-pwebapp123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  sqlilearn-network:
+    driver: bridge
+
+volumes:
+  data:

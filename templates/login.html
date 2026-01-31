@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - SQLiLearn</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-title">
+          <h1>Welcome Back to SQLiLearn</h1>
+          <p class="auth-subtitle">
+            Continue your cybersecurity learning journey
+          </p>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+              autocomplete="email"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%">
+            Login
+          </button>
+        </form>
+
+        <div class="auth-link">
+          Don't have an account?
+          <a href="{{ url_for('register') }}">Register</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const submitBtn = e.target.querySelector('button[type="submit"]');
+
+          // Disable button during request
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Logging in...";
+
+          try {
+            const response = await fetch("/api/login", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ email, password }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              showToast("Login successful! Redirecting...", "success");
+              setTimeout(() => {
+                // If user is admin, go directly to admin dashboard
+                if (data.user && data.user.is_admin) {
+                  window.location.href = "{{ url_for('admin') }}";
+                } else {
+                  window.location.href = "{{ url_for('dashboard') }}";
+                }
+              }, 1000);
+            } else {
+              showToast(
+                data.error || "Login failed. Please try again.",
+                "error"
+              );
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Login";
+            }
+          } catch (error) {
+            showToast("An error occurred. Please try again.", "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Login";
+          }
+        });
+    </script>
+  </body>
+</html>

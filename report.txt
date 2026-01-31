@@ -1,0 +1,411 @@
+	CHAPTER 1: INTRODUCTION
+
+
+1.1	Introduction
+Technology is developing rapidly, making the number of internet users increasing every year. In 2019, the record recorded approximately 4.4 billion internet users worldwide. However, after the outbreak of the COVID-19 pandemic, there was a drastic increase in the use of internet usage in many services such as work, education, shopping and food delivery because these services had switched to online platforms completely at that time. Online services have become an essential part of daily life and many systems store sensitive information such as bank card numbers, home addresses and phone numbers. This makes attackers more interested in unauthorized access to data sources that encourage exploiting weaknesses in web applications to carry out cyber-attacks.
+One of the common types of web-based attacks is SQL Injection (SQLi). This vulnerability has appeared in the OWASP Top 10 list since 2010. SQL Injections target data-driven web applications by manipulating SQL queries through user input. SQL Injection is usually useful by entering malicious input into form fields such as login boxes that are not properly secured. For example, entering the input 'OR 1 =1 - into the username field which tricks the server by bypassing authentication and granting access. This happens because malicious input changes the logic of SQL query the server runs. If input fields are not validated properly, attackers can inject malicious SQL code to view, modify or delete database content or drop entire databases.
+In cybersecurity education, practical practice is essential to understand real-world attack techniques. However, many academic institutes still rely on ineffective lectures and reading materials to teach the intricacies of attacks such as SQL Injection techniques. Although SQLi is a well-documented threat,  
+it can be difficult for beginners or students new to cybersecurity to fully understand how it works. This problem can be solved if educational materials use a theoretical platform and use platforms such as OWASP Juice Shop or TryHackMe for practical training. But such learning platforms lack a clear structure for newcomers. To address this gap, this project proposes the development of a beginner-friendly web-based learning platform specifically designed to teach SQL Injection in a safe and guided environment. Through interactive tutorials, structured challenges, and simulated SQLi demonstrations, the platform aims to help students understand both the mechanics and risks of SQL Injection without performing real-world attacks.
+
+1.2	Problem Statement
+
+The Critical Gap Between Theoretical Cybersecurity Knowledge and Practical Application
+Understanding the basics of cybersecurity is essential, but by learning the theory isn’t enough for students to really grasp how complex attack techniques like SQL Injection works in real case. Without practical experience, many learners find it hard to pictures how SQL queries are created, altered and exploited by attackers. Traditional teaching methods that used textbooks are often present SQL Injection in a way too advance which can confuse beginners. Students might be able to explain theory about SQL Injection but they will struggle to recognize, prevent or respond to these attacks in real case situations. This gap between theoretical knowledge and practical application is a common challenge in cybersecurity education. To bridge this gap, it's important to provide interactive, hands-on experiences that connect theoretical learning with real-world practice, helping students develop the skills they need for their future careers (Ine, 2024)
+
+The Inaccessibility of Current Cybersecurity Learning Tools for Beginner
+ 
+There are many tools and platforms that can be used to learn about web vulnerabilities, such as OWASP Juice Shop, sqlmap, and DVWA. However, they are not designed with the user’s level of understanding in mind, making it difficult for those new to SQL Injection to use them. Many tools require a command line, have a complicated setup process, and require a strong understanding of penetration testing techniques, which can be intimidating for beginners (Academy, I., 2025)
+For example, OWASP Juice Shop offers a challenging environment but provides limited guidance, while sqlmap requires a good understanding of basic vulnerability concepts to be used effectively. As a result, beginners can easily feel overwhelmed or discouraged before they have a chance to dive into the material (Vaishnavi., n.d.) (Acunetix., 2025)This situation highlights the urgent need for more structured, beginner-friendly platforms that simplify the learning process and offer step-by-step guidance to help newcomers engage with the content effectively.
+
+Lack of guided questions and case-based learning reduces engagement and understanding
+
+Many current learning platforms and tools for SQL Injection (SQLi) don't offer enough structure or real-world context. This often makes it hard for beginners to stay engaged and truly understand the concepts. Without features like guided questions, hints, or step-by-step scenario walkthroughs, learners might just try things until they work, rather than actually grasping why an attack function. This lack of support can lead to a shallow understanding; someone might solve a problem but can't explain how or apply that knowledge to new situations (Khadraoui, 2021).
+ 
+On the other hand, case-based learning (CBL), which uses realistic problems for students to solve, is known to boost engagement, critical thinking, and long-term memory in complex areas like cybersecurity (Sun, 2021). Despite its proven benefits, this teaching method is often missing or poorly used in existing cybersecurity training tools (Shukla, 2023). This clearly shows a need for new platforms that blend strong technical training with smart educational design, using guided learning and case studies to dramatically improve how well students learn.
+ 
+1.3	Objective
+Main Goal: Develop a structured learning platform to teach SQL Injection (SQLi) effectively to beginners’ learners.
+
+Specific Objectives:
+To study about common types of SQL Injection, such as error-based, union-based, and blind SQLi with examples 
+To develop and simulate a structured learning platform to teach SQL Injection concepts from beginner to intermediate level in a safe and non-executing environment
+To test the platform’s environment and user experience, ensuring that students can interact with the simulated SQL Injection challenges safely and effectively
+
+To study about common types of SQL Injection, such as error-based, union-based, and blind SQLi with examples
+Conduct research involving various types of SQL Injection techniques. By exploring error-based, union-based, and blind SQLi, this project aims to provide users with a deep understanding of how attackers exploit SQL vulnerabilities in real-life situations. Visualizations and walkthroughs will help students understand how attacks are performed and why SQLi is so dangerous.
+
+To develop and simulate a structured learning platform to teach SQL Injection concepts from beginner to intermediate level in a safe and non-executing environment
+The objective is to build a simulated environment where students can interact with SQL Injection challenges without any risk of damaging real systems. The platform structure includes beginner to intermediate content, organized by chapter with reading material, scenarios and interactive labs. The environment will not execute harmful queries but will mimic realistic behavior to help users practice and understand the impact of their actions
+
+To test the platform’s environment and user experience, ensuring that students can interact with the simulated SQL Injection challenges safely and effectively
+The last objective is to evaluate how well the platform delivers the learning experience. This includes testing the accuracy of simulations, the clarity of instructions, the ease of navigation and user feedback. The aim of doing all this is to ensure that this platform is safe, engaging and accessible to learners, providing them with a confident foundation in SQL Injection prevention and awareness.
+
+1.4	Project Scope
+This research focuses on the development and implementation of a learning platform for cybersecurity students and beginners who are interested in cybersecurity who find it difficult to understand SQL injection learning through theory alone. This study includes students who are new to cybersecurity who are afraid of practicing and challenging SQL injection in real platforms such as virtual machines and command lines. By focusing on this specific environment, the research aims to address the challenges faced by students while learning about SQL Injection in depth. The core of the study revolves around the types of SQL injection that exist, namely tautologies, piggy backend queries, unions, logically incorrect queries and attacks on store procedures. Key features of the system are interactive tutorial content, quizzed questions, hint-based challenges, case-based walkthroughs, progress tracking and conceptual feedback. The platform also provides help documentation to support user understanding throughout the learning process.
+The system will be develop using front-end technologies such as HTML, CSS and JavaScript with backend powered by Phyton or PHP. Data will be managed using SQLite or MySQL to store user progress, quiz results and tutorial content. The platform will run on a browser interface and be hosted locally during development, with the possibility of future online deployment. This study limits its focus to beginner to intermediate SQLi education and does not include advanced penetration testing features, real-time scanning tools or live database exploitation. The scope is strictly educational, emphasizing clarity, accessibility and safety for learners.
+
+1.4.1	Target Users
+This learning platform was created to help users build a strong foundation in understanding SQL Injection, starting right from the basics. It's mainly designed for two kinds of learners:
+•	Cybersecurity students who are just beginning their journey
+•	IT students who may not have any background in security topics
+During the early design phase, the insights gathered from this target user group regarding their expectations and preferred learning styles were invaluable. This user-centric feedback was invaluable in refining the direction of the project and guiding the design of platform features to ensure maximum relevance and usability.
+1.4.2	System Features
+The learning platform will incorporate several essential features to enhance the educational experience:
+•	Interactive Tutorial Content: Step-by-step guides that explain SQLi concepts and techniques.
+•	Quizzed Questions: Short assessments integrated into lessons to check understanding.
+•	Hint-Based Challenges: Practical exercises with optional hints to guide users through solutions.
+•	Case-Based Walkthroughs: Realistic scenarios demonstrating how SQLi attacks are identified and mitigated.
+•	Progress Tracking: Allows users to monitor their learning progress and identify areas for improvement.
+•	Conceptual Feedback: Provides explanations for correct and incorrect answers in quizzes and challenges.
+1.4.3	Platform 
+The core of this project is a web-based learning platform designed with accessibility and ease of use in mind. Because everything runs in a standard web browser, users can jump into lessons and activities without worrying about installing software or dealing with specific system requirements. This makes it especially convenient for students and beginners to explore SQL Injection concepts anytime, from almost any device with internet access. The web-based format also makes it easy to keep the platform up to date. Whether it’s adding new tutorials, refining existing content, or adapting to changes in how SQLi attacks work, updates can be rolled out smoothly so learners always have access to current, relevant material.
+
+1.5	Significant of the Project
+This project focuses on developing a web-based learning platform for SQL injection which is very important in the cybersecurity education domain. In an era where web applications are the core of many services today from banking, healthcare to e-commerce and social media. The risk of SQLI is consistently listed in the top 10 of OWASP, leading to the need for awareness and preventive measures. However, with many attacks occurring on a large scale, many students and novices struggle to gain practical and hands-on experience in identifying and understanding SQLI attacks. This gap is due to the lack of accessible and beginner-friendly platforms suitable for educational purposes. The main importance of this project lies in its contribution to education and training. Unlike traditional methods of teaching cybersecurity that rely on theoretical knowledge, this platform encourages experiential learning. It should engage users with simulated SQLi scenarios that are similar to real-world situations without the risk of real attacks. Through structured tutorials, guided challenges and case-based guidance, users can gradually build their understanding from basic to intermediate levels. The platform also provides real-time feedback and progress tracking, enhancing learning outcomes and encouraging users to continue to improve their skills. This makes the system an educational resource that has a style and level of knowledge that is already there.
+In addition, the platform's focus on usability and accessibility is a significant strength. Many existing tools such as OWASP Juice Shop, DVWA or sqlmap, while effective, are not suitable for beginners due to their command line interface or lack of guidance. This project will address these challenges by offering a lightweight web-based solution that does not require advanced technical setup or high system resources. The interface is designed to walk users through each step, ensuring clarity and minimizing confusion. This allows students to focus on the core without being bogged down by complex configurations making it ideal for both self-study and classroom integration.
+Another major contribution of this project is its potential to raise awareness of web application security among cybersecurity students and beginner learners. Many individuals entering this field especially at academic level have minimal exposure to actual attack techniques or methodologies used by real-world attackers. This lack of hands-on experience can hinder their understanding of how vulnerabilities like SQL Injection are exploited. 
+In conclusion, the importance of this SQL Injection learning platform lies in its combination of education, usability and accessibility. It empowers beginners to safely explore and understand one of the most dangerous web vulnerabilities in a controlled environment. By transforming abstract knowledge into interactive learning, this project ultimately promotes deeper understanding, stronger retention, and, the development of safer web practices in future professionals.
+
+1.6	Conclusion
+As more critical services move online, the need to secure web applications more urgent than ever. SQL Injection remains one of the top threats listed by OWASP, yet many students still struggle to apply what they have learned in theory to real-world scenarios. This project was developed in response to that gap. It introduces a web-based learning platform designed to help beginners, especially those new to cybersecurity, gain hands-on experience with SQL Injection in a safe and guided manner. By combining interactive tutorials, hints, and realistic challenges, the platform supports not only technical skills but also confidence in applying them. The upcoming chapters will explain how the system was designed, developed, and evaluated to achieve this goal. 
+	CHAPTER 2: LITERATURE REVIEW
+
+
+2.1	Introduction 
+SQL Injection (SQLi) continues to be one of the most critical and well-documented threats to web application security. It has remained in the OWASP Top 10 list of vulnerabilities, including the 2021 edition, demonstrating its persistent relevance in today's cybersecurity landscape (OWASP Foundation, 2021). SQLi attacks occur when an attacker manipulates a website's input fields to execute unauthorized SQL commands, potentially accessing or altering sensitive data stored in a database.
+As digital platforms become increasingly important, the risk of SQL Injection attacks grows due to the expanding number of web applications. This widespread usage creates a broader attack surface, especially as many applications are developed by individuals or small teams with limited security training. As noted by Acunetix (2025), SQLi vulnerabilities often result from improper handling of user input, especially when developers fail to use parameterized queries or input sanitization.
+Despite advancements in technology, SQL Injection remains a complex topic that can be challenging for new users to grasp. For example, in the field of cybersecurity, there are many powerful tools available but they are often too advanced for beginners. Learning platforms like OWASP Juice Shop and Web Goat are effective but can be overwhelming for students who are new to cybersecurity. This literature review will delve into SQLi, examining its mechanisms, the challenges faced in learning it, and the necessity for beginner-friendly educational tools. 
+Additionally, this chapter will review existing literature related to SQL Injection and its educational context. First of all, we will discuss the background of web application security and related to SQLi. Next, explore the mechanism of SQL  
+Injection and commonly exploited types. We will examine existing SQLi detection, the role of educational platforms and user-centered design in learning tools. Finally, this review will identify gaps in current solutions and outline how the proposed project aims to address these through the development of a beginner-focused and interactive SQLi learning platform.
+
+2.2	Web Application Security 
+Protecting web applications is critical today, as they hold sensitive data and support essential services. Since the Internet plays such a big role in communication, commerce, and sharing information, these platforms are a popular target for cybercriminals. Web security focuses on defending online services from attacks like SQL Injection, Cross-Site Scripting (XSS), and Cross-Site Request Forgery (CSRF). 
+As web technologies continue to advance, web applications have quickly become a go-to way for people and businesses to connect and share information. Nowadays, many organizations across different industries now rely on these database-powered platforms to manage transactions and gather customer data. Because these applications often provide direct access to important systems and sensitive information, they have also emerged as top targets for cybercriminals.
+Web application security is all about making sure that websites and apps stay safe from people trying to break in or misuse them. It focuses on keeping the software running properly while guarding sensitive data and preventing damage or disruption from online threats. In simple terms, it is how businesses keep their digital doors locked and their users protected.
+SQL Injection (SQLi) is a type of cyberattack that takes advantage of weak input validation in web applications. By inserting harmful code into user input fields, attackers can trick the application into revealing or changing data in the backend database. Although it is been recognized as a serious vulnerability for more than 20 years, SQLi still occurs today, mainly because of poor coding habits and limited understanding of secure programming practices.
+Improper input handling has become one of the biggest vulnerabilities in modern web development. The OWASP TOP 10 in 2021 highlighted that SQL Injection falls under the Injection attacks category. Many developers are not equipped with excellent coding skills, especially developers new to the industry. This is because web apps often end up with preventable flaws. Simple practices like using parameterized queries or Object Relational Mapping (ORM) tools can help mitigate this risk.
+Moreover, many organizations still struggle to implement secure software development practices. This challenge is amplified in educational contexts, where student-built projects are rarely reviewed for security flaws, even though they reflect real-world coding habits. Without a strong foundation in web application security, beginners are likely to create applications that are vulnerable by design.
+However, security checks are frequently performed only upon request rather than in response to real risk in many organizations. This can leave serious flaws unnoticed and open to attack. Another common issue is that different testing methods, like static and dynamic analysis, aren’t always used together. This lack of coordination means some vulnerabilities slip through the cracks. To fix this, companies need a more connected, risk-based security approach, along with regular training and awareness to stay ahead of threats
+
+2.3	SQL Injection Attacks
+SQL injection attacks can occur when an attacker exploits SQL injection when a web application accepts user input without performing strict validation and inserts that input into a database command. With a simple form, a hacker can sneak in additional code to trick databases into revealing sensitive tables, altering or deleting records, and possibly granting the attacker full administrative privileges.
+Basically, this issue arises when the combination of user submissions is not checked against the query logic, a login screen that does not enforce strict validation input can be manipulated so that the clause entered. For example to validate credentials instead always returns true
+SQL represents most relational databases and performs operations such as inserting, updating, removing, and retrieving data. Widely used systems are MySQL, PostgreSQL, and Microsoft SQL Server that rely on SQL and share this vulnerability when the application fails to separate user data from the command line.
+In a 2021 study Nasereddin and colleagues outlined a range of countermeasures designed to catch these intrusions before any harm is done. Their recommendations include code scans for risky patterns and real time query monitoring that flags unusual behavior. Implementing these steps can shut down an attack the moment it starts.
+It is important to remember that the root cause of SQL Injection attacks lies in the application code and not in the database engine itself. Sloppy coding practices open the door far more often than any flaws on the backend. Reality emphasizes the need for development using strict coding standards and empowering organizations to build security checks into every stage of software creation.
+2.4	Types of SQL Injection
+In-Band SQL Injection
+In-band SQL Injection is a type of injection attack that is often used. It involves using the same communication channel to launch the attack and extract the data. Attackers often exploit in-band SQL injection using two techniques: error-based and union-based SQL injection. These methods allow the attacker to gain insight into the structure of the database by generating errors or combining multiple query results. This type of attack is often used in applications that do not have sufficient input validation.
+Inferential (Blind) SQL Injection
+Inferential SQL injection, or blind SQL injection, occurs when the attacker receives no direct data output from the database. Instead, they infer information by observing application behavior or response time. This type is generally slower and more difficult to detect. It includes:
+Boolean-Based: Relies on the application's response to true/false queries.
+Time-Based: Uses conditional delays (e.g., SLEEP) to gauge if injected conditions are true based on the time the server takes to respond.
+Out-of-Band SQL Injection
+Out-of-band SQL injection uses different communication channels for the attack and the data extraction. This type is less common but useful in environments where in-band or inferential attacks are not possible. It relies on database features such as external DNS or HTTP requests to send data to the attacker.
+2.4.1	Common SQL Injection Techniques and Examples 
+Union-Based SQL Injection
+Union-based SQL Injection uses the UNION SQL operator to combine the results of multiple queries. Attackers use this method to extract data by appending SELECT statements to the application query. Below is an example query for Union-based SQL Injection:
+Example:
+SELECT name, email FROM users WHERE user_id = '1' UNION SELECT username, password FROM admin_users;
+Error-Based SQL Injection
+Error-based SQL injection is based on extracting data that is forced by the database to generate error messages that can reveal useful information about the database structure. Below are some example queries for Error-based SQL injection:
+Example:
+SELECT * FROM products WHERE product_id = '5' AND 1=CONVERT(int, (SELECT @@version));
+Boolean-Based Blind SQL Injection
+This type of SQL Injection relies on different application behavior in response to true or false statements.
+Example:
+SELECT * FROM users WHERE username = 'john' AND 1=1; -- Always true
+Time-Based Blind SQL Injection
+Time-based blind SQL injection leverages time delays to determine if certain conditions are true, based on the response time.
+Example:
+SELECT * FROM users WHERE username = 'john' AND IF(1=1, SLEEP(5), 0
+
+2.5	Educational Platforms for Cybersecurity Training
+For beginners and students that starting out in cybersecurity, understanding how real-world threats like SQL Injection work and how to prevent them is an important first step. Educational platforms must be secure and have guidance for learning. These platforms can simulate real-world attack scenarios, freeing students to gain hands-on, practical and engaging experience (Blazic, 2021).
+However, many students face an advantage. The complexity of security tasks can be overwhelming, especially for those with little cybersecurity knowledge. It is this steep learning curve that is why the cybersecurity field still struggles with a shortage of skilled professionals. In addition, many existing training labs are difficult to set up and require expensive infrastructure or lack effective tools to accurately measure student progress. These are factors that often result in lower engagement and reduced learning outcomes (Khan, 2022)
+To address this issue, cybersecurity training for learners must go beyond just reading and lecturing. It should involve active participation and real-world practice. Research shows that education, combined with hands-on training and awareness, is essential in shaping competent and security-conscious individuals (Alshaikh, 2020). In fact, increasing awareness through education shows it can help learners better recognize and respond to cyber threats. (Zwilling, 2022).
+Hands-on learning is very effective in the field. It helps students retain knowledge longer and apply it more confidently in practical scenarios. Students should start developing a security mindset early in their studies and it will become easier when interacting with systems and networks.
+Gamified and interactive platforms prove to be very effective for cybersecurity students. If learning is transformed into an experience through challenges, rewards and simulations, students will be more motivated, engaged and invested in building their skills (Pirta-Dreimane, 2024; Katsantonis, 2021; Cole, 2022). Game-based approaches allow for direct learning and help students build confidence and competence.
+The right learning platform can make a big difference for beginners and cybersecurity students. It not only introduces important concepts in a way that is understandable and engaging, but also provides the kind of practical exposure that bridges the gap between theory and real-world application.
+2.5.1	Existing SQL Injection Learning Tools
+There are several educational tools used to teach SQL Injection to beginners and cybersecurity students. The platforms have simulated web environments, allowing students to safely exploit how SQLi attacks work and how to defend against them.
+One of the most popular tools is the OWASP Juice Shop, created by the Open Worldwide Application Security Project (OWASP). This platform offers a realistic and gamified environment where students can explore, learn, and test and exploit web application vulnerabilities including SQL Injection. This tool has a variety of SQLi-related challenges and provides comprehensive guidance. The guidance provided is a companion guide and cheat sheet series that can help students. But OWASP Juice can be accessed by doing some setup from source code repository such as pre-packaged GitHub or SourceForge file or run via Docker. However, it also has an online demo at https://juice-shop.herokuapp.com and it is convenient for beginners to experiment with SQLi vulnerabilities.
+Damn Vulnerable Web Application (DVWA) is also a popular tool because it is designed with PHP and MySQL with varying levels of difficulty to accommodate users at different learning levels. It also shows students several vulnerabilities including SQLi that are suitable for beginner exercises and advanced exploitation scenarios.
+bWAPP (buggy Web Application) has more than 100 web vulnerabilities and is often deployed using Bee-box which is a custom virtual machine. This platform has the value of comprehensive coverage and flexibility in demonstrating various web-based attacks (Kweon, 2021).
+Cloud-based labs like Hack The Box and TryHackMe have become increasingly popular due to their easy accessibility and interactive design. The platform offers modules that engage students step by step and reinforce both theory and practice. TryHackMe is known for having guided learning paths for beginners while Hack The Box provides a more challenge-oriented experience ideal for advanced learners. (Ros, 2020; Cole, 2022)
+Although all these tools are valuable, they have their own limitations. For example, DVWA and bWAPP require technical setup and configuration which can be a barrier for less experienced learners. While cloud-based platforms are more user-friendly, they may still expect a baseline of technical familiarity that can be daunting to true beginners. (Bin Ibrahim, 2020)
+These tools play an important role in building fundamental knowledge, but more beginner-friendly and structured platforms that focus on SQLi are still needed to bridge the gap between awareness and skill mastery for new learners in cybersecurity.
+2.5.2	Gaps in Current Educational Tools
+Many existing platforms such as OWASP Juice Shop, DVWA, bWAPP, Hack The Box and TryHackMe have provided hands-on cybersecurity learning but there are still some shortcomings that are not suitable and overwhelm beginners. Although these tools are very powerful, they are basically developed for users who already have a foundation of cybersecurity or programming. Because of this, many beginners struggle to navigate them effectively.
+One of the biggest issues is the lack of beginner interfaces and step-by-step guidance. For example, OWASP Juice Shop, which has a lot of content, only provides a little help with the overall setup and most of the challenges do not go into depth about the theoretical content. If users want to do the challenges, users must know about SQL Injection and know how it works. Similarly, DVWA and bWAPP offer adjustable difficulty levels, still require manual setup and require knowledge of the PHP/MySQL environment. Here we can see that it becomes a barrier for beginners who are unfamiliar with web development.
+Furthermore, most platforms provide minimal theoretical explanations or structured learning paths. Students often complete challenges without knowing why they are doing them and without clear instruction. This shortcoming makes it difficult for students to connect the practical exercise with underlying security principles. The absence of well-designed, layered instruction tailored to a user’s prior experience can reduce engagement and retention of knowledge in cybersecurity education.
+Another common limitation is the assumption of prior knowledge in programming or ethical hacking. Beginners who have no exposure to command-line interfaces, HTTP requests or SQL syntax will find it difficult to follow instructions given even for basic tasks. For example, Hack The Box is more suitable for intermediate and advanced users who know how to exploit vulnerabilities. This steep initial difficulty can discourage learners from continuing their cybersecurity journey (Bin Ibrahim, 2020)
+These platforms offer limited feedback when users make mistakes, making the student not know where the mistake is. Unlike traditional educational systems that provide corrective guidance and reflection, many CTF-style platforms only give marks if wrong and correct without offering constructive support and suggested learning paths. As highlighted by Zwilling et al. (2022), feedback is essential for developing cybersecurity skills, especially for users who are still building foundational knowledge 
+This combination of limitations highlights a gap in the current educational landscape, namely the need to create a SQL Injection learning platform that provides a gradual, supportive, and structured approach to the concept. This is a platform that not only focuses on new learners but also reinforces their understanding through guided practice, timely feedback, and contextual learning. Hands-on experience is only effective when learners can understand both the how and the why behind their actions. 
+In summary, existing tools are invaluable for self-guided learning but are not necessarily suitable for absolute beginners. Developing a more beginner-friendly platform is essential to promote early cybersecurity engagement and help close the skills gap in this critical field.
+
+2.6	User-Centered Design in Security Learning Platform
+Gamification serves as an innovative method which converts conventional education into a more captivating and immersive learning process. The method combines gaming components including points together with levels and badges and leader boards and progress monitoring tools. The implementation of these elements creates an educational space that increases student motivation in cybersecurity training. Gamification can engage people, motivate action, encourage learning, and solve problems by involving game-based mechanics, aesthetics, and game thinking. This approach is beneficial for learning that requires highly technical and theoretical topics such as cybersecurity that require students to perform challenges such as real-world cases.
+In cybersecurity education, gamification has shown its ability to help students get into the flow of their involvement and absorbed in the activity by introducing fun during the learning process. This approach can reduce the intimidation often associated with technical content and allow them to interact with non-threatening subjects.
+Platforms like THM demonstrate how simulation and gamification can effectively teach complex concepts. This simulation-based learning has a gamified system design that allows students to navigate a challenge-based room, earn points, and receive immediate feedback.
+A study conducted by Aldalur and Perez (2023) demonstrated the effectiveness of these two learning approaches. The research found that the integration of gamification and discovery-based learning significantly improved students’ academic performance. The average student grade point average increased by 0.84 points and the failure rate decreased by 15.55% in a group experiment. There were reports from students who stated that they did not study at home but that the presence of gamified activities and feedback helped them understand the concepts better.
+Gamification depends on receiving feedback as one of its essential components. Through feedback students receive information about their errors which helps them enhance their performance. Students who receive feedback at the beginning of their learning process will experience less frustration while developing confidence to tackle more demanding challenges.
+In short, the combination of gamification and simulation in the SQL Injection learning platform can significantly enhance the learning experience. It makes the subject approachable, encourages active participation, and provides immediate and meaningful feedback. These elements can work together to support critical thinking, problem solving, and long-term retention. This makes this method effective for teaching cybersecurity to new students.
+
+2.7	Proposed SQL Injection Learning Platform
+This project is specially designed for beginners in cybersecurity or any programming including students who are not skilled in any existing tools in the field of cybersecurity in particular. This project will focus on SQL Injection and will have a full explanation of SQL Injection. In addition, the platform is specially designed with an iterative design and focuses on beginners and will have step-by-step tutorials, visual learning aids and simulations that will make it easier for users to understand and learn quickly. The core principle of this project is to emphasize learning by doing through challenges that have similarities to real-world systems in a safe and sandbox environment. This project aims to reduce the barrier to entry to learn security vulnerabilities making them safe and accessible. SQLiLearn also helps users to further understand the logic behind an attack and not just to know how to execute it.
+2.7.1	Key Features and Learning Objectives
+This structure is built around intentional goals that support hands-on, contextual learning:
+•	Guided Tutorials: Each SQL Injection concept is broken down into simple, step-by-step lessons, making even complex topics easier to digest.
+•	Real-World Practice Labs: Learners will engage in simulations based on real applications, helping them understand both offensive (exploitation) and defensive (mitigation) perspectives.
+•	Quizzes and Assessments: After completing lessons or labs, users will take short quizzes to reinforce understanding and identify knowledge gaps.
+•	Visual Query Execution: Diagrams and animations show how SQL queries are processed and manipulated, helping learners see how injections alter logic flow.
+•	Progress Tracking: Learners can view their completion status, quiz scores, and achievements, motivating consistent learning and tracking growth.
+Features are designed not to teach how to do it but why to do SQL Injection attacks are in line with best practices in cybersecurity education informed by Kolb’s experiential learning theory.
+
+ 
+2.7.2	Comparison with Existing Platforms
+Table 2.7.1 
+Platform	SQLiLearn	DVWA	OWASP Juice Shop	TryHackMe	Hack The Box
+Browser-Based	Yes	No	Yes	Yes	Yes
+Beginner-Friendly	Yes	No	Moderate	Yes	Moderate
+Structured Learning Path	Yes	No	No	Yes	Moderate
+Step-by-Step Tutorials	Yes	No	Partial	Yes	Partial
+Real-Time Feedback	Yes	No	No	Yes	Limited
+Gamification Elements	Yes	No	No	Yes	Yes
+Interactive Challenges	Yes	Yes	Yes	Yes	Yes
+Progress Tracking	Yes	No	No	Yes	Yes
+No Command-Line Setup	Yes	No	No	Yes	No
+ 
+2.8	Summary of Literature Gaps and Project Justification
+Studies on existing cybersecurity training platforms have shown several key gaps that limit their effectiveness for students new to cybersecurity. Platforms like DVWA and OWASP Juice Shop are great for practicing in a secure environment, but they still lack in structuring the learning and assume that users already have a technical and cybersecurity background. In addition to these two platforms, platforms like TryHackMe and Hack The Box have gamified learning and are very easy to use, but they are not optimal for users who have no experience in cybersecurity.
+These shortcomings can have a huge effect and make students feel discouraged from starting their learning in this field. Examples of existing shortcomings include a lack of real-time feedback, limited contextual explanations and no progress tracking, which makes it difficult for beginners to assess their understanding and identify areas for improvement. Complicated processes and the use of the command line can separate students with skills from those without.
+This project will provide a need to build a new platform that directly addresses these limitations. This platform focuses on explaining SQL Injection and has a structured progression and is built to suit a group of users who are new to learning SQL Injection and cybersecurity. This platform combines gamified elements, visual and design aids and live activities in a browser-based interface to create a low-impact and high-impact educational experience. This feature not only facilitates easy access to the learning platform for users but also fosters a deeper and lasting understanding of the basic concepts of cybersecurity.
+Finally, this platform is proposed to bridge the gap between theoretical and practical learning that helps students develop skills in completing SQL Injection tasks but also conceptual knowledge to understand why this task is important to the student. By developing this platform, it contributes to building a stronger foundation for students who are interested in cybersecurity in the future. 
+2.9	Summary 
+This literature review provides an overview of the background of SQLi and current tools used in learning, especially for SQL Injection. It justifies the development of a simplified, beginner-focused platform that will bridge the knowledge gap and provide a means for learning and understanding SQL Injection vulnerabilities. The learning platform built will overcome all the weaknesses present in current tools with usability, structure, feedback and a gamified learning approach designed to empower newcomers to cybersecurity.
+ 
+	CHAPTER 3: METHODOLOGY
+
+
+3.1	Introduction
+3.2	Research Methodology
+To gather information essential using a qualitative and user-centred methodology that can help beginners understand cybersecurity lessons. Various methods were used to collect the analysis that was done before validating the ideas and subsequently designing an SQL injection learning platform that can be used for effective learning for students.
+3.2.1	Document Analysis
+A comprehensive literature review was conducted to understand:
+•	Existing SQL Injection training platforms (e.g., DVWA, OWASP Juice Shop, TryHackMe)
+•	Theoretical foundations of gamified and interactive learning
+•	Best practices in beginner cybersecurity education
+This helped identify key features, learning gaps, and opportunities for improvement.
+3.2.2	Prototype Testing
+Early prototypes of the SQLiLearn were developed and tested with a select group of users to evaluate:
+•	Usability and navigation
+•	Clarity of learning steps
+•	Engagement with gamified features
+Prototype testing was crucial in validating assumptions and making necessary adjustments to the platform's UI/UX and learning flow
+ 
+3.2.3	Requirement Analysis
+All data from focus groups and prototype testing were compiled and analysed to define core requirements:
+•	Educational requirements: These focused on the pedagogical aspects of the platform, ensuring the content delivery was effective. This included demands for clear, step-by-step tutorials, actionable feedback on attempts, and content structured to facilitate genuine understanding, not just task completion
+•	Functional requirements: These outlined the specific features and capabilities the platform must possess. Key functional requirements included a robust quiz system, accurate progress tracking, user authentication, and the ability to launch and interact with simulated lab environments. 
+•	Non-functional requirements: These described the quality attributes and constraints of the system, crucial for user experience and maintainability. Important non-functional requirements identified were the platform's simplicity of use, high accessibility via standard web browsers without complex installations, system responsiveness, and security within the simulated environment 
+
+ 
+3.3	RAD Methodology
+
+ 
+Figure 3.3.1
+To manage this project efficiently, an RAD methodology was adopted and this methodology focusing on rapid development and iterative feedback to ensure the platform meets user needs.
+•	Requirements Planning: Define core objectives and requirements to creating a beginner-friendly SQL Injection learning platform
+•	User Design: Developed interactive, user-centered designs through constant feedback from potential users (students), ensuring the platform was engaging
+•	Construction Phase: Built the platform in iterative cycles, rapidly developing features such as simulated SQL Injection challenges and testing each module for functionality and usability
+•	Cutover (Testing and implementation): Continuously tested the platform’s environment to ensure students could interact with challenges safely, with real-time feedback and performance evaluations after each iteration
+ 
+3.3.1	Specific Methods in RAD Methodology
+Table 3.3.1
+Method	Description	Purpose
+Requirements Planning	Collaborative sessions with students and developers to define initial requirements and refine prototypes in real-time	Rapidly gather comprehensive requirements and ensure direct user involvement from the outset
+User Design	Design, build and demonstrate functional prototypes of learning interface in short cycles	Facilitate early and continuous user feedback, validate design assumptions and refine functionality rapidly
+Construction Phase	Develop and assemble reusable, pre-built or easily created software components for platform features	Accelerate development by leveraging existing assets and focusing on rapid assembly of modules.
+Testing and Implementation	Analyze feedback from focus groups and various testing stages	Identify improvements, validate system functionality against requirements, and ensure user satisfaction
+
+This table provides a clear and concise overview of the specific research methods used in our RAD methodology, highlighting both the description and purpose of each method in our SQLiLearn development for student use.
+3.4	Project Activities
+3.4.1	Requirement Analysis
+Every project plan is critical, as it is at the heart of the project life cycle. Determine the goals and plan of the project, as it helps to know what goals must be achieved at the end of the project development. It is crucial for a project to have goals that must be accomplished at the conclusion of its development. The planning phase for this research project was for three weeks in May 2025. The important work completed during this phase was research, literature review, project development preparation and the gathering of requirements. This is because the problem statement can be found by looking for gaps in previous research papers. Several discussions were made with the FYP supervisor during the planning phase, getting professional feedback and advice on research topic and scope of the project. To ensure that this project can be completed in a short period of time, the scope for the project has been narrowed down to 2 types of users, cybersecurity students and beginners in this field and how this project can be used as a learning platform for these students
+This phase identified the problem, target users, and learning goals. Activities included:
+•	Literature review on SQLi education tools
+•	Identifying gaps in existing tools
+•	Gathering user expectations via focus groups
+•	Defining platform goals and success indicators
+In the requirements planning phase, the focus is on identifying and understanding the essential requirements needed for system development from the outset. This phase is critical because it is the foundation for the functionality of the system by understanding the user needs that are desired in line with the project objectives. The results of this phase will be seen in accordance with the technical requirements that will guide us through the design and construction process. Below is  
+Table 3.4.1 that summarizing the results of the core project objectives and the corresponding implementation strategies:
+ 
+Table 3.4.1
+Requirements	Implementations
+A structured SQL Injection learning environment tailored for cybersecurity students and beginners.	Developed a web-based platform with interactive SQL Injection lessons, tutorials, and guided challenges arranged by difficulty levels
+Clear, beginner-friendly tutorials with examples and practice questions to reduce learning barriers.	Designed each module with step-by-step instructions, syntax guidance, and real-world SQLi scenarios to promote active learning.
+Immediate and understandable feedback on each attempt to aid in self-assessment and learning.	Implemented a challenge system with automatic answer validation and feedback messages explaining correct/incorrect submissions.
+Progress tracking to allow students to monitor their improvement and engagement over time	Integrated a simple dashboard system that tracks completed lessons, challenge attempts, and earned badges or levels.
+Platform accessibility via web browsers, without the need for local installations or advanced setup	Used HTML/CSS/JS frontend with Flask backend and MySQL sandboxed database; optionally deployable with XAMPP or Docker for easy access
+Safe but realistic simulation of SQL Injection in a controlled environment.	Developed vulnerable endpoints and sanitized non-critical data, ensuring user inputs can be exploited only within the educational scope
+Incorporation of gamified elements to motivate learners and increase participation	Added badges, levels, and scoreboards to engage users and reward their learning milestones
+A flexible and iterative development process aligned with user feedback and testing results	Followed Agile Scrum methodology with sprint reviews, feedback sessions, and backlog refinement based on focus groups and prototype testing
+
+3.4.2	Design Phase
+
+Next, during the design phase, the requirements will be transformed into a thorough specification for the system's design. The following are the results of the:
+3.4.2.1	System Architecture
+This project is based on the integration of Flask, Docker, and REST API to simulate a real-world SQL Injection learning environment. The system is designed to host multiple vulnerable lab environments that can be launched, monitored, and interacted with via a central control panel. The diagram below illustrates and explains the system’s architecture and interaction flow:
+A web-based architecture was chosen using the following components:
+•	Frontend: HTML, CSS, Flask Templates (Jinja2), optional Bootstrap
+•	Backend: Python Flask (API-based) inside isolated Docker containers
+•	Database: SQLite (intentionally vulnerable per lab container)
+•	Deployment: Docker containers orchestrated using Docker Compose, supported by WSL2 backend
+•	Control Panel: Flask-based dashboard to start and stop labs via REST API
+•	Access Method: Web browser (localhost) with each lab running on a dedicated port
+This project deploys multiple sandboxed lab environments using Docker containers. Each container represents a unique SQL Injection challenge and operates independently to ensure safety and isolation. Student as a user can access SQLiLearn through a web browser. Next, the user can select and launch a lab. It can trigger the backend API to deploy a corresponding container on a specified port. Student as a user can access SQLiLearn through a web browser. Next, the user can select and launch a lab. It can trigger the backend API to deploy a corresponding container on a specified port. 
+Once the lab is active, users can interact with the learning resources in the subject and do a test for each lab before doing the assessment and exam for each chapter. The backend Flask application processes the submitted test, assessment and exam. In each lab, SQL Injection will be done and the backend will determine whether the injection done by the student is successful or not. If successful, a response containing a success message and flag will be determined.
+The system logs each challenge attempt and, through an integrated scoring mechanism, allows students to track their learning progress. All lab management functions, including start, stop, and reset, are handled via RESTful API calls. This setup ensures a scalable, modular, and educational platform similar in structure to TryHackMe, tailored specifically for SQL Injection training.
+ 
+3.4.2.2	Use Case Description
+ 
+Figure 3.4.1
+
+The SQLiLearn platform offers both student and admin user flows to simulate a real-world learning management system for cybersecurity training. It allows students to register, login, interact with SQL Injection labs in isolated Docker containers, submit flags, receive feedback, and track progress. Meanwhile, the admin can monitor user activity, view scores, and manage feedback.
+
+User - Register Account
+Description	User registers a new account to access the platform
+Actor	User (Student)
+Pre-condition	User accesses the registration page
+Post-condition	New user credentials are saved and account is successfully created
+
+User - Login to SQLiLearn
+Description	Registered user logs into SQLiLearn using registered email and password
+Actor	User (Student)
+Pre-condition	User has a registered account
+Post-condition	System authenticates user and redirected to dashboard access
+
+User - View Labs Dashboard
+Description	Logged-in user views personalized dashboard that shows available labs, progress and badges
+Actor	User (Student)
+Pre-condition	User is logged in and session is active
+Post-condition	Dashboard is displayed with available labs
+
+
+User - Start Lab 
+Description	User initiates a specific SQL Injection learning lab from dashboard
+Actor	User (Student)
+Pre-condition	User viewing the lab dashboard
+Post-condition	Selected lab environment begins initialization and preparing for the user's interaction
+
+User – Launch Lab (via API)
+Description	System launches the designated lab environment for user
+Actor	User (Student)
+Pre-condition	User has successfully initiated Start Lab use case
+Post-condition	Interactive lab environment is active and accessible to user
+
+User – View Progress
+Description	Displays user’s current progress and completed labs
+Actor	User (Student)
+Pre-condition	User has completed any lab activity
+Post-condition	System shows score, completion, and history
+
+User – Exploit Lab
+Description	User interacts with vulnerable forms to perform SQL injection
+Actor	User (Student)
+Pre-condition	Lab environment is active
+Post-condition	User performs exploitation
+User – Interact with Vulnerable Form
+Description	Performs input-based attacks or form interactions
+Actor	User (Student)
+Pre-condition	Lab launched
+Post-condition	System accepts form inputs
+
+User – Get Feedback & Flag
+Description	System gives feedback and shows the flag (if correct injection used)
+Actor	User (Student)
+Pre-condition	Exploitation attempt submitted
+Post-condition	User gets flag and system response
+
+User – Submit Flag
+Description	User enters the captured flag into platform
+Actor	User (Student)
+Pre-condition	Flag is obtained
+Post-condition	Result and message are shown
+
+User – Track Progress & Score
+Description	Platform tracks performance, scores and badges
+Actor	User (Student)
+Pre-condition	Flag submission or lab completed
+Post-condition	Progress is updated and logged
+
+User & Admin – Logout
+Description	Terminates current session
+Actor	User/Admin
+Pre-condition	
+User/Admin is logged in
+
+Post-condition	Session is ended and redirected to login
+
+Admin - Login
+Description	Admin logs in through secure panel 
+Actor	Admin
+Pre-condition	Admin authentication is successful
+Post-condition	Admin accesses admin dashboard
+
+Admin - Reset Lab States
+Description	Resets lab environments for all/individual users
+Actor	Admin
+Pre-condition	Admin is logged in
+Post-condition	Labs are reset and ready to launch again
+
+Admin – Monitor Users
+Description	Admin views current user activity
+Actor	Admin
+Pre-condition	Users are active
+Post-condition	Admin sees activity logs and session details
+
+ 
+
+Admin – Provide Feedback
+Description	
+Admin writes or updates feedback for users’ lab attempts
+
+Actor	Admin
+Pre-condition	Flag attempts submitted
+Post-condition	Feedback is saved and visible to users
+
+Admin – View Scores and Flags
+Description	Admin accesses full record of scores and submitted flags
+Actor	Admin
+Pre-condition	Users have interacted with labs
+Post-condition	Admin sees user performance metrics
+
+
+
+ 
+3.4.2.3	Flowchart
+A user flowchart showing:
+ 
+Figure 3.4.2
+
+This flowchart illustrates the typical learning journey of a student using the SQLiLearn platform. It begins when the student lands on the login page. If they’re a new user, they’re guided to the registration form to create an account by entering their name, email, and password. After logging in, user taken to their dashboard and view available labs, track their scores, and monitor their overall progress.
+From dashboard, the student can choose a lab to attempt. Once completed, the system checks their submission. If it's correct, the platform reveals the flag and updates their score. Their progress is then refreshed to reflect completed labs, captured flags, and overall achievements. The student is then asked whether they’d like to try another lab. If they do, the cycle continues. If not, the session wraps up. This user flow represents the platform's hands-on learning cycle and encouraging students to continuously practice, reflect, and improve as they explore SQL Injection concepts
+ 
+This is admin flowchart:
+ 
+Figure 3.4.3
+
+This flowchart illustrates the process for an admin user to access the administrative dashboard of the SQLiLearn platform. It begins with the admin selecting the "Access Admin Login" option. The system then prompts the admin to enter valid credentials. If the credentials are incorrect, the flow loops back, allowing the admin to retry the login process. If the credentials are correct, the admin is successfully directed to the Admin Dashboard, where they can perform administrative tasks. The flowchart ends once the dashboard is accessed, indicating the completion of the login sequence.
+ 
+3.5	Tools and Software
+Table 3.5.1 shows tools and frameworks were used in this project:
+Table 3.5.1
+Software	Description
+Flask	Flask is a lightweight Python web framework used to build the main backend of the platform, handle routing, render templates, and expose API endpoints.
+Docker	Docker was utilized to containerize each SQLi lab environment, allowing for safe, isolated, and resettable simulation of vulnerable web apps.
+Docker Compose	Docker Compose was used to manage multiple lab containers, enabling the system to run and control labs on different ports simultaneously.
+SQLite	SQLite is a lightweight relational database used within each Docker container to simulate vulnerable login and data manipulation labs for SQL injection
+WSL2 & Docker Desktop	On Windows, WSL2 and Docker Desktop were required to run the container-based lab environments locally, mimicking the structure of sandbox-based training platforms
+

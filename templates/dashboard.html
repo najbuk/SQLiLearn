@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - SQLiLearn</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+          <span>🛡️</span>
+          SQLiLearn
+        </a>
+        <div class="navbar-user">
+          <a
+            href="{{ url_for('admin') }}"
+            id="adminPanelLink"
+            class="btn btn-secondary btn-small"
+            style="margin-right: 0.5rem; display: none"
+            >🛡️ Admin Panel</a
+          >
+          <a
+            href="{{ url_for('leaderboard') }}"
+            class="btn btn-secondary btn-small"
+            style="margin-right: 0.5rem"
+            >🏆 Leaderboard</a
+          >
+          <a
+            href="{{ url_for('help_page') }}"
+            class="btn btn-secondary btn-small"
+            style="margin-right: 0.5rem"
+            >📖 Help</a
+          >
+          <div class="user-info">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <span id="userName">User</span>
+          </div>
+          <a
+            href="{{ url_for('settings') }}"
+            class="btn btn-secondary btn-small"
+            style="margin-right: 0.5rem"
+            >⚙️ Settings</a
+          >
+          <button class="btn btn-secondary btn-small" onclick="logout()">
+            Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <h2>Hello, <span id="welcomeUser">Learner</span>! 👋</h2>
+        <p>
+          Let's continue your learning journey and master SQL injection
+          fundamentals.
+        </p>
+      </div>
+
+      <!-- Progress Overview Section -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div
+            style="display: flex; justify-content: center; margin-bottom: 1rem"
+          >
+            <div class="circular-progress">
+              <svg width="120" height="120">
+                <circle class="bg" cx="60" cy="60" r="54"></circle>
+                <circle
+                  class="fg"
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  stroke-dasharray="339.29"
+                  stroke-dashoffset="339.29"
+                  id="progressCircle"
+                ></circle>
+              </svg>
+              <div class="progress-text" id="progressText">0/10</div>
+            </div>
+          </div>
+          <span class="stat-label">Labs Completed</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-value" id="totalPoints">0</span>
+          <span class="stat-label">Total Points</span>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-value" id="currentLevel">Level 1</span>
+          <span class="stat-label">Current Rank</span>
+        </div>
+      </section>
+
+      <!-- Learning Modules Section -->
+      <section>
+        <div class="section-header">
+          <h2 class="section-title">SQL Injection Fundamentals</h2>
+          <p class="section-description">
+            Master the basics of SQL injection vulnerabilities through hands-on
+            labs
+          </p>
+        </div>
+
+        <div class="card-grid" id="labsContainer">
+          <!-- Labs will be loaded dynamically -->
+          <div style="text-align: center; padding: 2rem; grid-column: 1 / -1">
+            <p>Loading labs...</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+      let currentUser = null;
+      let labsData = [];
+
+      // Fetch user info and progress on page load
+      async function loadDashboard() {
+        try {
+          // Fetch user data
+          const userResponse = await fetch("/api/user");
+          if (!userResponse.ok) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+          }
+          const userData = await userResponse.json();
+          currentUser = userData.user;
+
+          // Update user info in navbar
+          document.getElementById("userName").textContent = currentUser.name;
+          document.getElementById("welcomeUser").textContent = currentUser.name;
+          const initial = currentUser.name.charAt(0).toUpperCase();
+          document.getElementById("userAvatar").textContent = initial;
+
+          // Show admin panel link if user is admin
+          if (currentUser.is_admin) {
+            document.getElementById("adminPanelLink").style.display =
+              "inline-block";
+          }
+
+          // Fetch progress
+          const progressResponse = await fetch("/api/progress");
+          const progressData = await progressResponse.json();
+          updateProgressDisplay(progressData.progress);
+
+          // Fetch labs
+          const labsResponse = await fetch("/api/labs");
+          const labsResult = await labsResponse.json();
+          labsData = labsResult.labs;
+          renderLabs(labsData);
+        } catch (error) {
+          console.error("Error loading dashboard:", error);
+          showToast("Error loading dashboard data", "error");
+        }
+      }
+
+      function updateProgressDisplay(progress) {
+        // Update stats
+        document.getElementById(
+          "progressText"
+        ).textContent = `${progress.completed_labs}/${progress.total_labs}`;
+        document.getElementById("totalPoints").textContent =
+          progress.total_score;
+        document.getElementById(
+          "currentLevel"
+        ).textContent = `Level ${progress.level}`;
+
+        // Update circular progress
+        const circumference = 2 * Math.PI * 54;
+        const percentage = progress.completion_percentage / 100;
+        const offset = circumference - percentage * circumference;
+        document.getElementById("progressCircle").style.strokeDashoffset =
+          offset;
+      }
+
+      function renderLabs(labs) {
+        const container = document.getElementById("labsContainer");
+        container.innerHTML = "";
+
+        labs.forEach((lab) => {
+          const labCard = createLabCard(lab);
+          container.appendChild(labCard);
+        });
+      }
+
+      function createLabCard(lab) {
+        const card = document.createElement("div");
+
+        // Determine card state
+        let cardClass = "card lab-card";
+        let badgeClass, badgeText, buttonClass, buttonText, progressWidth;
+        let lockIcon = "";
+        let isClickable = true;
+
+        if (lab.locked) {
+          // Locked lab
+          cardClass += " lab-card-locked";
+          badgeClass = "badge-locked";
+          badgeText = "🔒 Locked";
+          buttonClass = "btn-disabled";
+          buttonText = "Complete Previous Lab";
+          progressWidth = "0%";
+          lockIcon =
+            '<div class="lock-overlay"><span class="lock-icon">🔒</span><p>Complete Lab ' +
+            (lab.order - 1) +
+            " to unlock</p></div>";
+          isClickable = false;
+        } else if (lab.completed) {
+          // Completed lab
+          cardClass += " lab-card-completed";
+          badgeClass = "badge-completed";
+          badgeText = "✓ Completed";
+          buttonClass = "btn-secondary";
+          buttonText = "Review Lab";
+          progressWidth = "100%";
+        } else {
+          // Available lab (not locked, not completed)
+          cardClass += " lab-card-available";
+          badgeClass = "badge-available";
+          badgeText = "➡️ Available";
+          buttonClass = "btn-primary";
+          buttonText = "Start Lab";
+          progressWidth = "0%";
+        }
+
+        card.className = cardClass;
+
+        card.innerHTML = `
+                ${lockIcon}
+                <div class="lab-card-header">
+                    <div>
+                        <h3 class="lab-title">${lab.title}</h3>
+                    </div>
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                </div>
+                <p class="lab-description">
+                    ${lab.description}
+                </p>
+                <div class="lab-meta">
+                    <span class="badge badge-${lab.difficulty.toLowerCase()}">${
+          lab.difficulty
+        }</span>
+                    <span class="text-muted" style="font-size: 0.9rem;">⏱️ ${
+                      lab.estimated_time
+                    } mins</span>
+                    <span class="text-muted" style="font-size: 0.9rem;">🎯 ${
+                      lab.points
+                    } pts</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${progressWidth};"></div>
+                </div>
+                ${
+                  isClickable
+                    ? `<a href="{{ url_for('lab', lab_id=0) }}${lab.id}" class="btn ${buttonClass}" style="width: 100%; margin-top: 1rem;">${buttonText}</a>`
+                    : `<button class="btn ${buttonClass}" style="width: 100%; margin-top: 1rem; cursor: not-allowed;" disabled onclick="showLockedMessage(${lab.order})">${buttonText}</button>`
+                }
+            `;
+
+        // Add click handler for locked labs
+        if (lab.locked) {
+          card.style.cursor = "not-allowed";
+          card.addEventListener("click", (e) => {
+            e.preventDefault();
+            showLockedMessage(lab.order);
+          });
+        }
+
+        return card;
+      }
+
+      function showLockedMessage(labOrder) {
+        showToast(
+          `🔒 This lab is locked. Complete Lab ${labOrder - 1} first!`,
+          "error"
+        );
+      }
+
+      async function logout() {
+        try {
+          await fetch("/api/logout", { method: "POST" });
+          showToast("Logged out successfully", "success");
+          setTimeout(() => {
+            window.location.href = "{{ url_for('login') }}";
+          }, 1000);
+        } catch (error) {
+          console.error("Logout error:", error);
+          window.location.href = "{{ url_for('login') }}";
+        }
+      }
+
+      // Load dashboard on page load
+      loadDashboard();
+    </script>
+  </body>
+</html>

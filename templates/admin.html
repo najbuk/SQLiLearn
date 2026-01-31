@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - SQLiLearn</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+          <span>🛡️</span>
+          SQLiLearn
+        </a>
+        <div class="navbar-user">
+          <a
+            href="{{ url_for('admin') }}"
+            class="btn btn-primary btn-small"
+            style="margin-right: 0.5rem"
+            >🛡️ Admin Panel</a
+          >
+          <div class="user-info">
+            <div class="user-avatar" id="userAvatar">A</div>
+            <span id="userName">Admin</span>
+          </div>
+          <button class="btn btn-secondary btn-small" onclick="logout()">
+            Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container" style="max-width: 1400px">
+      <div style="margin: 2rem 0">
+        <h1>🛡️ Admin Dashboard</h1>
+        <p class="text-secondary">Platform management and analytics</p>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 1.5rem;
+          margin-bottom: 2rem;
+        "
+      >
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <div
+              style="
+                background: var(--accent-primary);
+                color: white;
+                width: 50px;
+                height: 50px;
+                border-radius: var(--radius-md);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+              "
+            >
+              👥
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--text-secondary)">
+                Total Users
+              </div>
+              <div
+                id="totalUsers"
+                style="
+                  font-size: 1.75rem;
+                  font-weight: 600;
+                  color: var(--text-primary);
+                "
+              >
+                0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <div
+              style="
+                background: #10b981;
+                color: white;
+                width: 50px;
+                height: 50px;
+                border-radius: var(--radius-md);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+              "
+            >
+              ✅
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--text-secondary)">
+                Total Completions
+              </div>
+              <div
+                id="totalCompletions"
+                style="
+                  font-size: 1.75rem;
+                  font-weight: 600;
+                  color: var(--text-primary);
+                "
+              >
+                0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <div
+              style="
+                background: #f59e0b;
+                color: white;
+                width: 50px;
+                height: 50px;
+                border-radius: var(--radius-md);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+              "
+            >
+              📝
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--text-secondary)">
+                Total Attempts
+              </div>
+              <div
+                id="totalAttempts"
+                style="
+                  font-size: 1.75rem;
+                  font-weight: 600;
+                  color: var(--text-primary);
+                "
+              >
+                0
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; align-items: center; gap: 1rem">
+            <div
+              style="
+                background: #8b5cf6;
+                color: white;
+                width: 50px;
+                height: 50px;
+                border-radius: var(--radius-md);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+              "
+            >
+              📊
+            </div>
+            <div>
+              <div style="font-size: 0.875rem; color: var(--text-secondary)">
+                Avg Completion
+              </div>
+              <div
+                id="avgCompletion"
+                style="
+                  font-size: 1.75rem;
+                  font-weight: 600;
+                  color: var(--text-primary);
+                "
+              >
+                0%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" style="margin-bottom: 2rem">
+        <button
+          class="tab-btn active"
+          data-tab="users"
+          onclick="switchAdminTab('users')"
+        >
+          👥 Users
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="attempts"
+          onclick="switchAdminTab('attempts')"
+        >
+          📝 Attempts
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="analytics"
+          onclick="switchAdminTab('analytics')"
+        >
+          📊 Analytics
+        </button>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="usersTab" class="tab-content active">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <h2 style="margin: 0">Registered Users</h2>
+            <input
+              type="text"
+              id="userSearch"
+              placeholder="Search users..."
+              style="
+                padding: 0.5rem 1rem;
+                background: var(--secondary-bg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+                color: var(--text-primary);
+              "
+              oninput="filterUsers()"
+            />
+          </div>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color)">
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    ID
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Name
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Email
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Role
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Progress
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Score
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr>
+                  <td
+                    colspan="6"
+                    style="
+                      padding: 2rem;
+                      text-align: center;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Loading users...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attempts Tab -->
+      <div id="attemptsTab" class="tab-content" style="display: none">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 1.5rem;
+            "
+          >
+            <h2 style="margin: 0">Recent Flag Attempts</h2>
+            <select
+              id="attemptFilter"
+              style="
+                padding: 0.5rem 1rem;
+                background: var(--secondary-bg);
+                border: 1px solid var(--border-color);
+                border-radius: var(--radius-md);
+                color: var(--text-primary);
+              "
+              onchange="filterAttempts()"
+            >
+              <option value="all">All Attempts</option>
+              <option value="correct">Correct Only</option>
+              <option value="incorrect">Incorrect Only</option>
+            </select>
+          </div>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color)">
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    User
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Lab
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Submitted Flag
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Result
+                  </th>
+                  <th
+                    style="
+                      padding: 0.75rem;
+                      text-align: left;
+                      font-weight: 600;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Timestamp
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="attemptsTableBody">
+                <tr>
+                  <td
+                    colspan="5"
+                    style="
+                      padding: 2rem;
+                      text-align: center;
+                      color: var(--text-secondary);
+                    "
+                  >
+                    Loading attempts...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Tab -->
+      <div id="analyticsTab" class="tab-content" style="display: none">
+        <div style="display: grid; gap: 1.5rem">
+          <div class="card">
+            <h2 style="margin-bottom: 1.5rem">Lab Completion Rates</h2>
+            <div id="labCompletionChart"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 1.5rem">User Activity Timeline</h2>
+            <div id="activityTimeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    <script>
+      let allUsers = [];
+      let allAttempts = [];
+
+      // Helper: only count real learners (exclude admin accounts)
+      function getLearnerUsers() {
+        return allUsers.filter((user) => !user.is_admin);
+      }
+
+      function getLearnerAttempts() {
+        const learnerIds = new Set(getLearnerUsers().map((u) => u.id));
+        return allAttempts.filter((attempt) => learnerIds.has(attempt.user_id));
+      }
+
+      // Load admin data
+      async function loadAdminData() {
+        try {
+          const [usersRes, attemptsRes, userRes] = await Promise.all([
+            fetch("/api/admin/users"),
+            fetch("/api/admin/attempts"),
+            fetch("/api/user"),
+          ]);
+
+          if (!usersRes.ok || !attemptsRes.ok) {
+            throw new Error("Failed to load admin data");
+          }
+
+          const usersData = await usersRes.json();
+          const attemptsData = await attemptsRes.json();
+
+          // Update navbar with current user info
+          if (userRes.ok) {
+            const userData = await userRes.json();
+            document.getElementById("userName").textContent =
+              userData.user.name;
+            const initial = userData.user.name.charAt(0).toUpperCase();
+            document.getElementById("userAvatar").textContent = initial;
+          }
+
+          allUsers = usersData.users;
+          allAttempts = attemptsData.attempts;
+
+          updateStatistics();
+          renderUsers();
+          renderAttempts();
+          renderAnalytics();
+        } catch (error) {
+          console.error("Error loading admin data:", error);
+          showToast("Failed to load admin data", "error");
+        }
+      }
+
+      // Update statistics cards
+      function updateStatistics() {
+        const learnerUsers = getLearnerUsers();
+        const learnerAttempts = getLearnerAttempts();
+
+        // Only count non-admin learners in high-level stats
+        document.getElementById("totalUsers").textContent = learnerUsers.length;
+
+        const totalCompletions = learnerUsers.reduce(
+          (sum, user) => sum + user.completed_labs,
+          0
+        );
+        document.getElementById("totalCompletions").textContent =
+          totalCompletions;
+
+        document.getElementById("totalAttempts").textContent =
+          learnerAttempts.length;
+
+        const avgCompletion =
+          learnerUsers.length > 0
+            ? Math.round((totalCompletions / (learnerUsers.length * 10)) * 100)
+            : 0;
+        document.getElementById("avgCompletion").textContent =
+          avgCompletion + "%";
+      }
+
+      // Render users table
+      function renderUsers() {
+        const tbody = document.getElementById("usersTableBody");
+
+        if (allUsers.length === 0) {
+          tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                            No users found
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        tbody.innerHTML = allUsers
+          .map(
+            (user) => `
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 0.75rem;">${user.id}</td>
+                    <td style="padding: 0.75rem; font-weight: 500;">${
+                      user.name
+                    }</td>
+                    <td style="padding: 0.75rem;">${user.email}</td>
+                    <td style="padding: 0.75rem;">
+                        <span style="padding: 0.25rem 0.75rem; background: ${
+                          user.is_admin ? "#8b5cf6" : "#374151"
+                        }; color: white; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">
+                            ${user.is_admin ? "Admin" : "User"}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="flex: 1; height: 8px; background: var(--secondary-bg); border-radius: 9999px; overflow: hidden;">
+                                <div style="height: 100%; width: ${
+                                  user.is_admin
+                                    ? 0
+                                    : (user.completed_labs / 10) * 100
+                                }%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); border-radius: 9999px;"></div>
+                            </div>
+                            <span style="font-size: 0.875rem; color: var(--text-secondary);">${
+                              user.is_admin
+                                ? "Admin (not in competition)"
+                                : `${user.completed_labs}/10`
+                            }</span>
+                        </div>
+                    </td>
+                    <td style="padding: 0.75rem; font-weight: 600; color: var(--accent-color);">${
+                      user.total_score
+                    }</td>
+                    <td style="padding: 0.75rem; white-space: nowrap;">
+                        <button class="btn btn-secondary btn-small" style="margin-right: 0.25rem;" onclick="editUser(${
+                          user.id
+                        })">Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteUser(${
+                          user.id
+                        })">Delete</button>
+                    </td>
+                </tr>
+            `
+          )
+          .join("");
+      }
+
+      // Render attempts table
+      function renderAttempts() {
+        const tbody = document.getElementById("attemptsTableBody");
+
+        if (allAttempts.length === 0) {
+          tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                            No attempts found
+                        </td>
+                    </tr>
+                `;
+          return;
+        }
+
+        tbody.innerHTML = allAttempts
+          .map(
+            (attempt) => `
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 0.75rem; font-weight: 500;">${
+                      attempt.user_name
+                    }</td>
+                    <td style="padding: 0.75rem;">${attempt.lab_title}</td>
+                    <td style="padding: 0.75rem; font-family: monospace; font-size: 0.875rem; color: var(--text-secondary);">
+                        ${
+                          attempt.submitted_flag.length > 40
+                            ? attempt.submitted_flag.substring(0, 40) + "..."
+                            : attempt.submitted_flag
+                        }
+                    </td>
+                    <td style="padding: 0.75rem;">
+                        <span style="padding: 0.25rem 0.75rem; background: ${
+                          attempt.is_correct ? "#10b981" : "#ef4444"
+                        }; color: white; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">
+                            ${attempt.is_correct ? "✓ Correct" : "✗ Incorrect"}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem; color: var(--text-secondary); font-size: 0.875rem;">${new Date(
+                      attempt.timestamp
+                    ).toLocaleString()}</td>
+                </tr>
+            `
+          )
+          .join("");
+      }
+
+      // Render analytics
+      function renderAnalytics() {
+        renderLabCompletionChart();
+        renderActivityTimeline();
+      }
+
+      // Render lab completion chart
+      function renderLabCompletionChart() {
+        const container = document.getElementById("labCompletionChart");
+
+        const learnerUsers = getLearnerUsers();
+
+        // Calculate completion rate for each lab
+        const labStats = {};
+        for (let i = 1; i <= 10; i++) {
+          labStats[i] = { completed: 0, total: learnerUsers.length };
+        }
+
+        learnerUsers.forEach((user) => {
+          user.completed_labs_ids.forEach((labId) => {
+            if (labStats[labId]) {
+              labStats[labId].completed++;
+            }
+          });
+        });
+
+        const maxCompleted = Math.max(
+          ...Object.values(labStats).map((s) => s.completed)
+        );
+
+        // If there is no data at all, show a friendly message instead of empty bars
+        if (learnerUsers.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No users yet &mdash; lab completion data will appear here once learners start solving labs.</p>';
+          return;
+        }
+
+        if (maxCompleted === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">Learners have not completed any labs yet. Lab progress bars will appear here after the first completions.</p>';
+          return;
+        }
+
+        container.innerHTML = Object.entries(labStats)
+          .map(([labId, stats]) => {
+            const percentage =
+              stats.total > 0 ? (stats.completed / stats.total) * 100 : 0;
+            const barHeight =
+              maxCompleted > 0 ? (stats.completed / maxCompleted) * 100 : 0;
+
+            return `
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 500;">Lab ${labId}</span>
+                            <span style="color: var(--text-secondary); font-size: 0.875rem;">${
+                              stats.completed
+                            }/${stats.total} (${percentage.toFixed(1)}%)</span>
+                        </div>
+                        <div style="height: 40px; background: var(--secondary-bg); border-radius: var(--radius-md); overflow: hidden; position: relative;">
+                            <div style="height: 100%; width: ${percentage}%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); border-radius: var(--radius-md); transition: width 0.3s ease;"></div>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // Render activity timeline
+      function renderActivityTimeline() {
+        const container = document.getElementById("activityTimeline");
+
+        if (allAttempts.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; color: var(--text-secondary); padding: 2rem;">No activity yet</p>';
+          return;
+        }
+
+        // Get recent 10 attempts
+        const recentAttempts = [...allAttempts]
+          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+          .slice(0, 10);
+
+        container.innerHTML = recentAttempts
+          .map(
+            (attempt) => `
+                <div style="padding: 1rem; background: var(--secondary-bg); border-left: 3px solid ${
+                  attempt.is_correct ? "#10b981" : "#ef4444"
+                }; border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <div>
+                            <span style="font-weight: 500;">${
+                              attempt.user_name
+                            }</span>
+                            <span style="color: var(--text-secondary);"> attempted </span>
+                            <span style="font-weight: 500; color: var(--primary-color);">${
+                              attempt.lab_title
+                            }</span>
+                        </div>
+                        <span style="padding: 0.25rem 0.75rem; background: ${
+                          attempt.is_correct ? "#10b981" : "#ef4444"
+                        }; color: white; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">
+                            ${attempt.is_correct ? "✓ Correct" : "✗ Incorrect"}
+                        </span>
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.875rem;">
+                        ${new Date(attempt.timestamp).toLocaleString()}
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // Switch admin tabs
+      function switchAdminTab(tabName) {
+        // Update tab buttons
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        document
+          .querySelector(`[data-tab="${tabName}"]`)
+          .classList.add("active");
+
+        // Update tab content
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.style.display = "none";
+        });
+        document.getElementById(tabName + "Tab").style.display = "block";
+      }
+
+      // Filter users
+      function filterUsers() {
+        const searchTerm = document
+          .getElementById("userSearch")
+          .value.toLowerCase();
+        const filteredUsers = allUsers.filter(
+          (user) =>
+            user.name.toLowerCase().includes(searchTerm) ||
+            user.email.toLowerCase().includes(searchTerm)
+        );
+
+        const tbody = document.getElementById("usersTableBody");
+        tbody.innerHTML = filteredUsers
+          .map(
+            (user) => `
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 0.75rem;">${user.id}</td>
+                    <td style="padding: 0.75rem; font-weight: 500;">${
+                      user.name
+                    }</td>
+                    <td style="padding: 0.75rem;">${user.email}</td>
+                    <td style="padding: 0.75rem;">
+                        <span style="padding: 0.25rem 0.75rem; background: ${
+                          user.is_admin ? "#8b5cf6" : "#374151"
+                        }; color: white; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">
+                            ${user.is_admin ? "Admin" : "User"}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="flex: 1; height: 8px; background: var(--secondary-bg); border-radius: 9999px; overflow: hidden;">
+                                <div style="height: 100%; width: ${
+                                  user.is_admin
+                                    ? 0
+                                    : (user.completed_labs / 10) * 100
+                                }%; background: linear-gradient(90deg, var(--primary-color), var(--accent-color)); border-radius: 9999px;"></div>
+                            </div>
+                            <span style="font-size: 0.875rem; color: var(--text-secondary);">${
+                              user.is_admin
+                                ? "Admin (not in competition)"
+                                : `${user.completed_labs}/10`
+                            }</span>
+                        </div>
+                    </td>
+                    <td style="padding: 0.75rem; font-weight: 600; color: var(--accent-color);">${
+                      user.total_score
+                    }</td>
+                    <td style="padding: 0.75rem; white-space: nowrap;">
+                        <button class="btn btn-secondary btn-small" style="margin-right: 0.25rem;" onclick="editUser(${
+                          user.id
+                        })">Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteUser(${
+                          user.id
+                        })">Delete</button>
+                    </td>
+                </tr>
+            `
+          )
+          .join("");
+      }
+
+      // Filter attempts
+      function filterAttempts() {
+        const filter = document.getElementById("attemptFilter").value;
+        let filteredAttempts = allAttempts;
+
+        if (filter === "correct") {
+          filteredAttempts = allAttempts.filter((a) => a.is_correct);
+        } else if (filter === "incorrect") {
+          filteredAttempts = allAttempts.filter((a) => !a.is_correct);
+        }
+
+        const tbody = document.getElementById("attemptsTableBody");
+        tbody.innerHTML = filteredAttempts
+          .map(
+            (attempt) => `
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 0.75rem; font-weight: 500;">${
+                      attempt.user_name
+                    }</td>
+                    <td style="padding: 0.75rem;">${attempt.lab_title}</td>
+                    <td style="padding: 0.75rem; font-family: monospace; font-size: 0.875rem; color: var(--text-secondary);">
+                        ${
+                          attempt.submitted_flag.length > 40
+                            ? attempt.submitted_flag.substring(0, 40) + "..."
+                            : attempt.submitted_flag
+                        }
+                    </td>
+                    <td style="padding: 0.75rem;">
+                        <span style="padding: 0.25rem 0.75rem; background: ${
+                          attempt.is_correct ? "#10b981" : "#ef4444"
+                        }; color: white; border-radius: 9999px; font-size: 0.75rem; font-weight: 500;">
+                            ${attempt.is_correct ? "✓ Correct" : "✗ Incorrect"}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem; color: var(--text-secondary); font-size: 0.875rem;">${new Date(
+                      attempt.timestamp
+                    ).toLocaleString()}</td>
+                </tr>
+            `
+          )
+          .join("");
+      }
+
+      // Edit user (basic prompt-based UI)
+      async function editUser(userId) {
+        const user = allUsers.find((u) => u.id === userId);
+        if (!user) {
+          showToast("User not found", "error");
+          return;
+        }
+
+        const newName = prompt("Enter new name:", user.name);
+        if (newName === null) return; // cancelled
+
+        const newEmail = prompt("Enter new email:", user.email);
+        if (newEmail === null) return; // cancelled
+
+        const makeAdmin = confirm(
+          user.is_admin
+            ? "Keep this user as admin? Click Cancel to demote."
+            : "Make this user an admin? Click OK to promote."
+        );
+
+        const updatedData = {
+          name: newName.trim(),
+          email: newEmail.trim(),
+          is_admin: makeAdmin,
+        };
+
+        try {
+          const res = await fetch(`/api/admin/users/${userId}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(updatedData),
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || "Failed to update user", "error");
+            return;
+          }
+
+          showToast("User updated successfully", "success");
+
+          // Refresh admin data to reflect changes
+          loadAdminData();
+        } catch (error) {
+          console.error("Error updating user:", error);
+          showToast("Error updating user", "error");
+        }
+      }
+
+      // Delete user
+      async function deleteUser(userId) {
+        const user = allUsers.find((u) => u.id === userId);
+        if (!user) {
+          showToast("User not found", "error");
+          return;
+        }
+
+        if (user.is_admin) {
+          showToast("Cannot delete admin accounts", "error");
+          return;
+        }
+
+        const confirmed = confirm(
+          `Are you sure you want to delete user "${user.name}"? This will remove all of their progress and attempts.`
+        );
+        if (!confirmed) return;
+
+        try {
+          const res = await fetch(`/api/admin/users/${userId}/delete`, {
+            method: "POST",
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || "Failed to delete user", "error");
+            return;
+          }
+
+          showToast("User deleted successfully", "success");
+
+          // Refresh admin data to reflect changes
+          loadAdminData();
+        } catch (error) {
+          console.error("Error deleting user:", error);
+          showToast("Error deleting user", "error");
+        }
+      }
+
+      // Logout function
+      async function logout() {
+        try {
+          await fetch("/api/logout", { method: "POST" });
+          window.location.href = "{{ url_for('login') }}";
+        } catch (error) {
+          console.error("Logout error:", error);
+          showToast("Logout failed", "error");
+        }
+      }
+
+      // Load data on page load
+      loadAdminData();
+    </script>
+  </body>
+</html>

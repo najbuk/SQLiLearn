@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab - SQLiLearn</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}?v=2"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .tutorial-step {
+        background: var(--secondary-bg);
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--accent-primary);
+      }
+      .tutorial-step h4 {
+        color: var(--accent-primary);
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+      }
+      .tutorial-code {
+        background: var(--bg-color);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        color: var(--accent-secondary);
+        margin: 0.75rem 0;
+        overflow-x: auto;
+      }
+      .hint-box {
+        background: var(--secondary-bg);
+        padding: 1.25rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 1rem;
+        border-left: 3px solid #f59e0b;
+      }
+      .hint-box h4 {
+        color: #f59e0b;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+      }
+      .vulnerable-result {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        font-family: monospace;
+        font-size: 0.9rem;
+      }
+      .vulnerable-result.success {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid #10b981;
+      }
+      .vulnerable-result.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+      }
+      .sql-query-display {
+        background: var(--bg-color);
+        padding: 0.75rem;
+        border-radius: var(--radius-md);
+        margin-top: 0.5rem;
+        font-family: monospace;
+        font-size: 0.85rem;
+        border: 1px solid var(--border-color);
+      }
+
+      /* Toggle Switch */
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 30px;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 30px;
+      }
+      .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 22px;
+        width: 22px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+      input:checked + .toggle-slider {
+        background-color: var(--accent-primary);
+      }
+      input:checked + .toggle-slider:before {
+        transform: translateX(30px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+          <span>🛡️</span>
+          SQLiLearn
+        </a>
+        <div class="navbar-user">
+          <a
+            href="{{ url_for('admin') }}"
+            id="adminPanelLink"
+            class="btn btn-secondary btn-small"
+            style="margin-right: 0.5rem; display: none"
+            >🛡️ Admin</a
+          >
+          <div class="user-info">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <span id="userName">User</span>
+          </div>
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="btn btn-secondary btn-small"
+            >← Back to Dashboard</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- Two-Column Lab Layout -->
+    <div class="lab-container">
+      <!-- Left Pane: Instructions & Guidance -->
+      <div class="lab-instructions">
+        <h2 id="labTitle">Loading...</h2>
+
+        <!-- Docker Status Indicator (Labs 1-10) -->
+        <div
+          id="dockerStatus"
+          style="
+            display: none;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            border-radius: var(--radius-md);
+            color: white;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 0.75rem">
+            <div style="font-size: 2rem">🐳</div>
+            <div>
+              <strong style="font-size: 1.1rem">Docker Mode Enabled</strong>
+              <p
+                style="margin: 0.25rem 0 0 0; font-size: 0.875rem; opacity: 0.9"
+              >
+                <span id="dockerStatusText"
+                  >Executing real SQL queries against MySQL database</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('tutorial')">
+            📚 Tutorial
+          </button>
+          <button class="tab-btn" onclick="switchTab('hints')">💡 Hints</button>
+          <button class="tab-btn" onclick="switchTab('quiz')">📝 Quiz</button>
+        </div>
+
+        <!-- Tutorial Tab Content -->
+        <div id="tutorial-content" class="tab-content active">
+          <h3>Interactive Tutorial</h3>
+          <div id="tutorialContainer">
+            <p>Loading tutorial...</p>
+          </div>
+        </div>
+
+        <!-- Hints Tab Content -->
+        <div id="hints-content" class="tab-content">
+          <h3>Progressive Hints</h3>
+          <p
+            class="text-muted"
+            style="font-size: 0.9rem; margin-bottom: 1.5rem"
+          >
+            Stuck? These hints will guide you step-by-step toward the solution.
+          </p>
+          <div id="hintsContainer">
+            <p>Loading hints...</p>
+          </div>
+          <button
+            id="solutionBtn"
+            class="btn btn-secondary"
+            type="button"
+            style="margin-top: 1rem; width: 100%"
+            onclick="toggleSolution()"
+          >
+            🔍 Show Answer Explanation
+          </button>
+          <div
+            id="solutionContainer"
+            style="
+              display: none;
+              margin-top: 1rem;
+              background: var(--secondary-bg);
+              padding: 1rem;
+              border-radius: var(--radius-md);
+              border-left: 3px solid #3b82f6;
+            "
+          >
+            <h4 style="margin-top: 0; color: #3b82f6">How to Solve This Lab</h4>
+            <p id="solutionText" style="margin: 0; font-size: 0.9rem">
+              Loading explanation...
+            </p>
+          </div>
+        </div>
+
+        <!-- Quiz Tab Content -->
+        <div id="quiz-content" class="tab-content">
+          <h3>Knowledge Check</h3>
+          <p
+            class="text-muted"
+            style="font-size: 0.9rem; margin-bottom: 1.5rem"
+          >
+            Test your understanding with these quiz questions.
+          </p>
+          <div id="quizContainer">
+            <p>Loading quiz...</p>
+          </div>
+          <button
+            id="submitQuizBtn"
+            class="btn btn-primary"
+            onclick="submitQuiz()"
+            style="display: none; margin-top: 1rem; width: 100%"
+          >
+            Submit Answers
+          </button>
+          <div id="quizResults" style="margin-top: 1.5rem; display: none"></div>
+        </div>
+
+        <!-- Flag Submission -->
+        <div class="flag-submission">
+          <h3>Submit Your Flag</h3>
+          <p class="text-muted" style="font-size: 0.9rem">
+            Enter the flag you found after successfully exploiting the
+            vulnerability.
+          </p>
+          <form id="flagForm" onsubmit="submitFlag(event)">
+            <div class="flag-input-group">
+              <input
+                type="text"
+                id="flagInput"
+                placeholder="FLAG{...}"
+                required
+              />
+              <button type="submit" class="btn btn-success">Submit Flag</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Pane: Vulnerable Application -->
+      <div class="lab-workspace">
+        <div class="browser-frame">
+          <div class="browser-header">
+            <div class="browser-dots">
+              <div class="browser-dot red"></div>
+              <div class="browser-dot yellow"></div>
+              <div class="browser-dot green"></div>
+            </div>
+            <div class="browser-url" id="browserUrl">
+              http://vulnerable-app.local/
+            </div>
+          </div>
+          <div class="browser-content">
+            <div class="vulnerable-app" id="vulnerableAppContainer">
+              <div style="text-align: center; padding: 2rem">
+                <p>Loading vulnerable application...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}?v=2"></script>
+    <script>
+      let currentLab = null;
+      let currentUser = null;
+      let currentTutorial = null;
+      let currentHints = null;
+      let currentSolution = null;
+      let quizAnswers = {};
+      // Get lab ID from URL
+      const pathParts = window.location.pathname.split("/");
+      const labId = parseInt(pathParts[pathParts.length - 1]);
+
+      // Check if this lab uses Docker mode (Labs 1-10 ALWAYS use Docker)
+      const usesDocker = labId >= 1 && labId <= 10;
+
+      // Docker Status Check
+      async function checkDockerStatus() {
+        if (!usesDocker) return;
+
+        const statusDiv = document.getElementById("dockerStatus");
+        const statusText = document.getElementById("dockerStatusText");
+
+        statusDiv.style.display = "block";
+
+        try {
+          // Verify Docker is running
+          const response = await fetch(`/api/labs/${labId}/execute-sql`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: "test", password: "test" }),
+          });
+          const data = await response.json();
+
+          if (data.docker_available === false) {
+            statusDiv.style.background =
+              "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)";
+            statusText.innerHTML =
+              '⚠️ Docker containers not running. <a href="#" onclick="showDockerInstructions(); return false;" style="color: white; text-decoration: underline;">Click here for instructions</a>';
+          } else {
+            statusText.textContent =
+              "Connected to MySQL - Real SQL injection practice enabled";
+          }
+        } catch (e) {
+          statusDiv.style.background =
+            "linear-gradient(135deg, #991b1b 0%, #dc2626 100%)";
+          statusText.innerHTML =
+            "⚠️ Cannot connect to Docker. Please run start-docker.bat";
+        }
+      }
+
+      function showDockerInstructions() {
+        alert(
+          "To start Docker databases:\n\n1. Open PowerShell in project folder\n2. Run: start-docker.bat\n3. Wait 30 seconds for databases to initialize\n4. Refresh this page\n\nThis lab requires real MySQL databases for authentic SQL injection practice!"
+        );
+      }
+
+      // Initialize page
+      async function initLab() {
+        try {
+          // Fetch user info
+          const userResponse = await fetch("/api/user");
+          if (!userResponse.ok) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+          }
+          const userData = await userResponse.json();
+          currentUser = userData.user;
+
+          // Update navbar
+          document.getElementById("userName").textContent = currentUser.name;
+          const initial = currentUser.name.charAt(0).toUpperCase();
+          document.getElementById("userAvatar").textContent = initial;
+
+          // Show admin panel link if user is admin
+          if (currentUser.is_admin) {
+            document.getElementById("adminPanelLink").style.display =
+              "inline-block";
+          }
+
+          // Fetch lab data
+          const labResponse = await fetch(`/api/labs/${labId}`);
+
+          // Check if lab is locked (403 Forbidden)
+          if (labResponse.status === 403) {
+            const errorData = await labResponse.json();
+            showLockedLabPage(errorData);
+            return;
+          }
+
+          if (!labResponse.ok) {
+            showToast("Lab not found", "error");
+            setTimeout(() => {
+              window.location.href = "{{ url_for('dashboard') }}";
+            }, 2000);
+            return;
+          }
+
+          const labData = await labResponse.json();
+          currentLab = labData.lab;
+
+          // Update page
+          document.getElementById("labTitle").textContent = currentLab.title;
+          document.title = currentLab.title + " - SQLiLearn";
+
+          // Check Docker status for Labs 1-10 (Docker is REQUIRED)
+          if (usesDocker) {
+            await checkDockerStatus();
+          }
+
+          // Load tutorial, hints, and vulnerable app
+          await Promise.all([
+            loadTutorial(),
+            loadHints(),
+            loadSolution(),
+            loadQuiz(),
+          ]);
+        } catch (error) {
+          console.error("Error loading lab:", error);
+          showToast("Error loading lab", "error");
+        }
+      }
+
+      // Load tutorial
+      async function loadTutorial() {
+        try {
+          const response = await fetch(`/api/labs/${labId}/tutorial`);
+          const data = await response.json();
+
+          if (data.success && data.tutorial) {
+            currentTutorial = data.tutorial;
+            renderTutorial(currentTutorial);
+            renderVulnerableApp(currentTutorial.vulnerable_app);
+          }
+        } catch (error) {
+          console.error("Error loading tutorial:", error);
+          document.getElementById("tutorialContainer").innerHTML =
+            '<p class="text-muted">Failed to load tutorial.</p>';
+        }
+      }
+
+      // Render tutorial
+      function renderTutorial(tutorial) {
+        const container = document.getElementById("tutorialContainer");
+
+        let html = '<div class="tutorial-content">';
+
+        // Render objectives
+        if (tutorial.objectives && tutorial.objectives.length > 0) {
+          html +=
+            '<h4 style="margin-bottom: 1rem;">📋 Learning Objectives</h4>';
+          html += '<ul style="margin-bottom: 1.5rem; padding-left: 1.25rem;">';
+          tutorial.objectives.forEach((obj) => {
+            html += `<li style="margin-bottom: 0.5rem;">${obj}</li>`;
+          });
+          html += "</ul>";
+        }
+
+        // Render steps
+        if (tutorial.steps && tutorial.steps.length > 0) {
+          tutorial.steps.forEach((step, index) => {
+            html += `
+                        <div class="tutorial-step">
+                            <h4>Step ${step.step || index + 1}: ${
+              step.title || "Tutorial Step"
+            }</h4>
+                            <p>${step.content}</p>
+                            ${
+                              step.code
+                                ? `<div class="tutorial-code">${escapeHtml(
+                                    step.code
+                                  )}</div>`
+                                : ""
+                            }
+                            ${
+                              step.explanation
+                                ? `<p style="margin-top: 0.5rem; font-style: italic; color: var(--text-secondary);">${step.explanation}</p>`
+                                : ""
+                            }
+                            ${
+                              step.tips
+                                ? `
+                                <div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-color); border-radius: var(--radius-md);">
+                                    <strong>💡 Tips:</strong>
+                                    <ul style="margin: 0.5rem 0 0 1.25rem; padding: 0;">
+                                        ${step.tips
+                                          .map((tip) => `<li>${tip}</li>`)
+                                          .join("")}
+                                    </ul>
+                                </div>
+                            `
+                                : ""
+                            }
+                        </div>
+                    `;
+          });
+        }
+
+        html += "</div>";
+        container.innerHTML = html;
+      }
+
+      // Load hints
+      async function loadHints() {
+        try {
+          const response = await fetch(`/api/labs/${labId}/hints`);
+          const data = await response.json();
+
+          if (data.success && data.hints) {
+            currentHints = data.hints;
+            renderHints(currentHints);
+          }
+        } catch (error) {
+          console.error("Error loading hints:", error);
+          document.getElementById("hintsContainer").innerHTML =
+            '<p class="text-muted">Failed to load hints.</p>';
+        }
+      }
+
+      // Render hints
+      function renderHints(hints) {
+        const container = document.getElementById("hintsContainer");
+
+        let html = "";
+        hints.forEach((hint, index) => {
+          html += `
+                    <div class="hint-box">
+                        <h4>💡 Hint ${hint.level || index + 1}</h4>
+                        <p>${hint.hint}</p>
+                    </div>
+                `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      // Load solution explanation (how to answer)
+      async function loadSolution() {
+        try {
+          const response = await fetch(`/api/labs/${labId}/solution`);
+          const data = await response.json();
+
+          const textEl = document.getElementById("solutionText");
+
+          if (data.success && data.solution) {
+            currentSolution = data.solution;
+            const title = data.solution.title || "Solution Idea";
+            const summary =
+              data.solution.summary ||
+              "Use the hints and tutorial to identify the vulnerable input and apply the appropriate SQL injection technique to extract the flag.";
+            if (textEl) {
+              textEl.innerHTML = `<strong>${title}:</strong> ${summary}`;
+            }
+          } else if (textEl) {
+            // Backend returned an error JSON (e.g. import issue inside container)
+            const errorMsg = data && data.error ? ` (${data.error})` : "";
+            textEl.textContent = `Failed to load solution explanation${errorMsg}.`;
+          }
+        } catch (error) {
+          console.error("Error loading solution:", error);
+          const textEl = document.getElementById("solutionText");
+          if (textEl) {
+            textEl.textContent = "Failed to load solution explanation.";
+          }
+        }
+      }
+
+      // Toggle solution visibility
+      function toggleSolution() {
+        const container = document.getElementById("solutionContainer");
+        const btn = document.getElementById("solutionBtn");
+        if (!container || !btn) return;
+
+        const isVisible = container.style.display === "block";
+        container.style.display = isVisible ? "none" : "block";
+        btn.textContent = isVisible
+          ? "🔍 Show Answer Explanation"
+          : "🙈 Hide Answer Explanation";
+      }
+
+      // Render vulnerable app
+      function renderVulnerableApp(appInfo) {
+        const container = document.getElementById("vulnerableAppContainer");
+        const appType = appInfo?.type || "login_form";
+        const fields = appInfo?.fields || ["username", "password"];
+
+        let html = "";
+
+        // Lab 1: Login Form
+        if (appType === "login_form" || labId === 1) {
+          html = `
+                    <h2>🔐 Secure Login Portal</h2>
+                    <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <div class="form-group">
+                            <label for="vulnUsername">Username</label>
+                            <input type="text" id="vulnUsername" name="username" placeholder="Enter username" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="vulnPassword">Password</label>
+                            <input type="password" id="vulnPassword" name="password" placeholder="Enter password" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                    <div id="vulnResponse"></div>
+                `;
+        }
+        // Lab 2: Search Form
+        else if (appType === "search_form" || labId === 2) {
+          html = `
+                    <h2>🔍 Product Search</h2>
+                    <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <div class="form-group">
+                            <label for="searchQuery">Search Products</label>
+                            <input type="text" id="searchQuery" name="search" placeholder="Enter product name" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </form>
+                    <div id="vulnResponse"></div>
+                `;
+        }
+        // Lab 3: Product Lookup
+        else if (appType === "product_lookup" || labId === 3) {
+          html = `
+                    <h2>📦 Product Details</h2>
+                    <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <div class="form-group">
+                            <label for="productId">Product ID</label>
+                            <input type="text" id="productId" name="product_id" placeholder="Enter product ID" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">View Product</button>
+                    </form>
+                    <div id="vulnResponse"></div>
+                `;
+        }
+        // Lab 4, 5: User/Tracking Lookup
+        else if (
+          appType === "user_lookup" ||
+          appType === "tracking_form" ||
+          labId === 4 ||
+          labId === 5
+        ) {
+          let labelText;
+          let fieldName;
+
+          if (labId === 5) {
+            labelText = "Tracking ID";
+            fieldName = "tracking_id";
+          } else if (labId === 4) {
+            // Lab 4 is actually vulnerable on the email field
+            labelText = "Email";
+            fieldName = "email";
+          } else {
+            labelText = "User ID";
+            fieldName = "user_id";
+          }
+          html = `
+                    <h2>📍 ${
+                      labId === 5 ? "Order Tracking" : "User Lookup"
+                    }</h2>
+                    <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <div class="form-group">
+                            <label for="lookupId">${labelText}</label>
+                            <input type="text" id="lookupId" name="${fieldName}" placeholder="Enter ${labelText.toLowerCase()}" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </form>
+                    <div id="vulnResponse"></div>
+                `;
+        }
+        // Lab 6: Profile Form
+        else if (appType === "profile_form" || labId === 6) {
+          html = `
+                    <h2>👤 User Profile Manager</h2>
+                    <div style="background: var(--secondary-bg); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem;">
+                        <p style="margin: 0; font-size: 0.9rem;">Second-Order SQLi Demo</p>
+                    </div>
+                    <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <input type="hidden" name="action" value="register">
+                        <div class="form-group">
+                            <label for="username">Username (will be stored)</label>
+                            <input type="text" id="username" name="username" placeholder="Enter username" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                        <button type="button" class="btn btn-secondary" onclick="viewProfile()">View Profile</button>
+                    </form>
+                    <div id="vulnResponse"></div>
+                `;
+        }
+        // Lab 9: Logic / Stored Procedure style SQLi
+        else if (labId === 9) {
+          html = `
+                      <h2>💳 Order Approval Portal</h2>
+                      <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                        <div class="form-group">
+                          <label for="orderUser">User</label>
+                          <input type="text" id="orderUser" name="user" placeholder="Enter user (e.g., admin)" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                          <label for="orderAmount">Amount</label>
+                          <input type="text" id="orderAmount" name="amount" placeholder="Enter amount (e.g., 9999.99)" autocomplete="off">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Order</button>
+                      </form>
+                      <div id="vulnResponse"></div>
+                    `;
+        }
+        // Lab 10: Secure Login (Prevention Demo)
+        else if (labId === 10) {
+          html = `
+              <h2>🛡️ Secure Login Example</h2>
+              <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                <div class="form-group">
+                  <label for="secureUsername">Username</label>
+                  <input type="text" id="secureUsername" name="username" placeholder="Try an injection like ' OR 1=1 --" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label for="securePassword">Password</label>
+                  <input type="password" id="securePassword" name="password" placeholder="Any password" autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+              </form>
+              <div id="vulnResponse"></div>
+            `;
+        }
+        // Generic/Advanced labs
+        else {
+          html = `
+              <h2>🎯 Vulnerable Application</h2>
+              <form id="vulnerableForm" onsubmit="handleVulnerableSubmit(event)">
+                <div class="form-group">
+                  <label for="payload">Enter Payload</label>
+                  <input type="text" id="payload" name="payload" placeholder="Enter SQL injection payload" autocomplete="off">
+                </div>
+                <button type="submit" class="btn btn-primary">Execute</button>
+              </form>
+              <div id="vulnResponse"></div>
+            `;
+        }
+
+        container.innerHTML = html;
+      }
+
+      // Handle vulnerable app submission
+      async function handleVulnerableSubmit(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const data = {};
+        formData.forEach((value, key) => (data[key] = value));
+
+        const responseDiv = document.getElementById("vulnResponse");
+        responseDiv.innerHTML =
+          '<p style="text-align: center; padding: 1rem;">Testing payload...</p>';
+
+        try {
+          // Lab 6 uses vulnerable-app for session-based second-order SQLi
+          // Other labs (1-10) use Docker endpoint (real MySQL)
+          const endpoint =
+            labId === 6
+              ? `/api/labs/${labId}/vulnerable-app`
+              : usesDocker
+              ? `/api/labs/${labId}/execute-sql`
+              : `/api/labs/${labId}/vulnerable-app`;
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+          displayVulnerableResponse(result, usesDocker);
+        } catch (error) {
+          console.error("Error:", error);
+          responseDiv.innerHTML =
+            '<div class="vulnerable-result error">Error processing request.</div>';
+        }
+      }
+
+      // Display vulnerable app response
+      function displayVulnerableResponse(result, isDockerMode = false) {
+        const responseDiv = document.getElementById("vulnResponse");
+        let html = "";
+
+        // Add Docker badge for Labs 1-10
+        const dockerBadge = isDockerMode
+          ? '<div style="display: inline-block; background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; margin-bottom: 0.75rem; font-weight: 600; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);">🐳 Real MySQL Database</div><br>'
+          : "";
+
+        if (result.vulnerable && result.success) {
+          html = `
+                    <div class="vulnerable-result success">
+                        ${dockerBadge}
+                        <h3 style="margin-bottom: 0.75rem;">✅ ${
+                          result.message
+                        }</h3>
+                        ${
+                          result.query
+                            ? `<div class="sql-query-display"><strong>SQL Query:</strong><br>${escapeHtml(
+                                result.query
+                              )}</div>`
+                            : ""
+                        }
+                        ${
+                          result.flag
+                            ? `<div style="margin-top: 0.75rem; padding: 0.75rem; background: #10b981; color: white; border-radius: var(--radius-md);"><strong>🚩 Flag:</strong> ${result.flag}</div>`
+                            : ""
+                        }
+                        ${
+                          result.explanation
+                            ? `<p style="margin-top: 0.75rem;">${result.explanation}</p>`
+                            : ""
+                        }
+                        ${
+                          result.result
+                            ? `<div style="margin-top: 0.5rem;"><strong>Result:</strong> ${JSON.stringify(
+                                result.result,
+                                null,
+                                2
+                              )}</div>`
+                            : ""
+                        }
+                        ${
+                          result.error
+                            ? `<div style="margin-top: 0.5rem; color: #991b1b;"><strong>Error:</strong> ${result.error}</div>`
+                            : ""
+                        }
+                    </div>
+                `;
+          showToast("Vulnerability exploited successfully!", "success");
+        } else {
+          html = `
+                    <div class="vulnerable-result error">
+                        ${dockerBadge}
+                        <h3 style="margin-bottom: 0.75rem;">❌ ${
+                          result.message
+                        }</h3>
+                        ${
+                          result.query
+                            ? `<div class="sql-query-display"><strong>SQL Query:</strong><br>${escapeHtml(
+                                result.query
+                              )}</div>`
+                            : ""
+                        }
+                        ${
+                          result.flag
+                            ? `<div style="margin-top: 0.75rem; padding: 0.75rem; background: #10b981; color: white; border-radius: var(--radius-md);"><strong>🚩 Flag:</strong> ${result.flag}</div>`
+                            : ""
+                        }
+                        ${
+                          result.hint
+                            ? `<p style="margin-top: 0.75rem;"><strong>Hint:</strong> ${result.hint}</p>`
+                            : ""
+                        }
+                        ${
+                          result.error
+                            ? `<div style="margin-top: 0.5rem; font-family: monospace; font-size: 0.85rem; color: #991b1b;"><strong>Error:</strong> ${result.error}</div>`
+                            : ""
+                        }
+                    </div>
+                `;
+        }
+
+        responseDiv.innerHTML = html;
+      }
+
+      // View profile (for Lab 6)
+      async function viewProfile() {
+        try {
+          // Lab 6 uses the vulnerable-app endpoint for second-order SQLi
+          const endpoint =
+            labId === 6
+              ? `/api/labs/${labId}/vulnerable-app`
+              : `/api/labs/${labId}/execute-sql`;
+
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "view_profile" }),
+          });
+
+          const result = await response.json();
+          displayVulnerableResponse(result);
+        } catch (error) {
+          console.error("Error:", error);
+        }
+      }
+
+      // Submit flag
+      async function submitFlag(event) {
+        event.preventDefault();
+
+        const flagInput = document.getElementById("flagInput");
+        const submittedFlag = flagInput.value.trim();
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+
+        if (!submittedFlag) {
+          showToast("Please enter a flag", "error");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        try {
+          const response = await fetch(`/api/labs/${labId}/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ flag: submittedFlag }),
+          });
+
+          const data = await response.json();
+
+          if (data.correct) {
+            showToast(data.message, "success");
+            flagInput.value = "";
+            setTimeout(() => {
+              window.location.href = "{{ url_for('dashboard') }}";
+            }, 2000);
+          } else {
+            showToast(data.message, "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Flag";
+          }
+        } catch (error) {
+          console.error("Error submitting flag:", error);
+          showToast("Error submitting flag. Please try again.", "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Flag";
+        }
+      }
+
+      // Show locked lab page
+      function showLockedLabPage(errorData) {
+        const mainContainer = document.querySelector(".lab-container");
+        mainContainer.innerHTML = `
+                <div style="max-width: 600px; margin: 4rem auto; text-align: center; padding: 2rem;">
+                    <div style="font-size: 5rem; margin-bottom: 1.5rem; animation: lockShake 0.5s ease-in-out;">
+                        🔒
+                    </div>
+                    <h1 style="color: var(--accent-primary); margin-bottom: 1rem;">
+                        Lab Locked
+                    </h1>
+                    <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 2rem;">
+                        ${
+                          errorData.message ||
+                          "You must complete the previous lab first."
+                        }
+                    </p>
+                    <div style="background: var(--card-bg); padding: 2rem; border-radius: var(--radius-lg); margin-bottom: 2rem;">
+                        <h3 style="color: var(--accent-primary); margin-bottom: 1rem;">📋 How to Unlock</h3>
+                        <ol style="text-align: left; color: var(--text-primary); line-height: 1.8;">
+                            <li>Complete Lab ${
+                              errorData.required_lab || "previous"
+                            }</li>
+                            <li>Submit the correct flag</li>
+                            <li>This lab will automatically unlock</li>
+                        </ol>
+                    </div>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                        ← Back to Dashboard
+                    </a>
+                </div>
+            `;
+
+        // Show error toast
+        showToast("🔒 " + errorData.message, "error");
+      }
+
+      // Tab switching
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.classList.remove("active");
+        });
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        document.getElementById(tabName + "-content").classList.add("active");
+        event.target.classList.add("active");
+
+        if (
+          tabName === "quiz" &&
+          !document.getElementById("quizContainer").hasAttribute("data-loaded")
+        ) {
+          loadQuiz();
+        }
+      }
+
+      // Load quiz
+      async function loadQuiz() {
+        try {
+          const response = await fetch(`/api/labs/${labId}/quiz`);
+          const data = await response.json();
+
+          if (data.success && data.quizzes.length > 0) {
+            renderQuiz(data.quizzes);
+          } else {
+            document.getElementById("quizContainer").innerHTML =
+              '<p style="color: var(--text-secondary);">No quiz available for this lab yet.</p>';
+          }
+        } catch (error) {
+          console.error("Error loading quiz:", error);
+          document.getElementById("quizContainer").innerHTML =
+            '<p style="color: var(--text-secondary);">Failed to load quiz.</p>';
+        }
+      }
+
+      // Render quiz
+      function renderQuiz(quizzes) {
+        const container = document.getElementById("quizContainer");
+        container.setAttribute("data-loaded", "true");
+
+        container.innerHTML = quizzes
+          .map(
+            (quiz, index) => `
+                <div style="background: var(--secondary-bg); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem; border-left: 4px solid var(--primary-color);">
+                    <div style="font-weight: 600; margin-bottom: 1rem; font-size: 1rem;">
+                        Question ${index + 1}: ${quiz.question}
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        ${Object.entries(quiz.options)
+                          .map(
+                            ([key, value]) => `
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.75rem; background: var(--bg-color); border: 2px solid var(--border-color); border-radius: var(--radius-md); transition: all 0.2s;">
+                                <input
+                                    type="radio"
+                                    name="quiz_${quiz.id}"
+                                    value="${key}"
+                                    style="width: 18px; height: 18px; cursor: pointer;"
+                                    onchange="updateQuizAnswer(${quiz.id}, '${key}')"
+                                >
+                                <span>${key}. ${value}</span>
+                            </label>
+                        `
+                          )
+                          .join("")}
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+
+        document.getElementById("submitQuizBtn").style.display = "block";
+      }
+
+      // Update quiz answer
+      function updateQuizAnswer(quizId, answer) {
+        quizAnswers[quizId] = answer;
+      }
+
+      // Submit quiz
+      async function submitQuiz() {
+        const submitBtn = document.getElementById("submitQuizBtn");
+
+        if (Object.keys(quizAnswers).length === 0) {
+          showToast("Please answer at least one question", "error");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        try {
+          const response = await fetch(`/api/labs/${labId}/quiz/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers: quizAnswers }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            displayQuizResults(data.results, data.score);
+            showToast(
+              `Quiz completed! Score: ${data.score.correct}/${data.score.total}`,
+              "success"
+            );
+          } else {
+            showToast("Error submitting quiz", "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Answers";
+          }
+        } catch (error) {
+          console.error("Error submitting quiz:", error);
+          showToast("Error submitting quiz. Please try again.", "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Answers";
+        }
+      }
+
+      // Display quiz results
+      function displayQuizResults(results, score) {
+        const resultsContainer = document.getElementById("quizResults");
+        const percentage = score.percentage.toFixed(1);
+        let gradeColor =
+          percentage >= 90
+            ? "#10b981"
+            : percentage >= 70
+            ? "#f59e0b"
+            : percentage >= 50
+            ? "#f97316"
+            : "#ef4444";
+        let gradeText =
+          percentage >= 90
+            ? "Excellent!"
+            : percentage >= 70
+            ? "Good Job!"
+            : percentage >= 50
+            ? "Not Bad!"
+            : "Keep Learning!";
+
+        resultsContainer.innerHTML = `
+                <div style="background: var(--secondary-bg); padding: 1.5rem; border-radius: var(--radius-lg); border: 2px solid ${gradeColor};">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div style="font-size: 2.5rem; font-weight: 700; color: ${gradeColor};">
+                            ${score.correct}/${score.total}
+                        </div>
+                        <div style="font-size: 1.25rem; font-weight: 600; color: ${gradeColor}; margin-top: 0.5rem;">
+                            ${gradeText}
+                        </div>
+                        <div style="color: var(--text-secondary); margin-top: 0.25rem;">
+                            ${percentage}% Correct
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        ${results
+                          .map(
+                            (result, index) => `
+                            <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; ${
+                              index < results.length - 1
+                                ? "border-bottom: 1px solid var(--border-color);"
+                                : ""
+                            }">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <span style="font-size: 1.5rem;">${
+                                      result.correct ? "✅" : "❌"
+                                    }</span>
+                                    <span style="font-weight: 600;">Question ${
+                                      index + 1
+                                    }</span>
+                                </div>
+                                <div style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                                    Your answer: <span style="font-weight: 600; color: ${
+                                      result.correct ? "#10b981" : "#ef4444"
+                                    };">${result.selected_answer}</span>
+                                    ${
+                                      !result.correct
+                                        ? ` | Correct answer: <span style="font-weight: 600; color: #10b981;">${result.correct_answer}</span>`
+                                        : ""
+                                    }
+                                </div>
+                                <div style="background: var(--bg-color); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.875rem; color: var(--text-secondary);">
+                                    💡 ${result.explanation}
+                                </div>
+                            </div>
+                        `
+                          )
+                          .join("")}
+                    </div>
+                </div>
+            `;
+
+        resultsContainer.style.display = "block";
+        document.getElementById("submitQuizBtn").style.display = "none";
+        document
+          .querySelectorAll('#quizContainer input[type="radio"]')
+          .forEach((input) => (input.disabled = true));
+      }
+
+      // Escape HTML
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // Initialize
+      initLab();
+    </script>
+  </body>
+</html>
